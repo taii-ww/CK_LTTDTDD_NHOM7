@@ -1,4 +1,4 @@
-package com.ute.cuuhotulanh.ui
+package com.ute.cuuhotulanh.ui.fridge
 
 import android.view.LayoutInflater
 import android.view.View
@@ -7,12 +7,15 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.ute.cuuhotulanh.R
+import com.ute.cuuhotulanh.databinding.ItemIngredientBinding
 import com.ute.cuuhotulanh.model.Ingredient
 
-class IngredientAdapter(
-    private val ingredients: List<Ingredient>
-) : RecyclerView.Adapter<IngredientAdapter.IngredientViewHolder>() {
-
+class IngredientAdapter(private var ingredients: List<Ingredient> = emptyList()) : RecyclerView.Adapter<IngredientAdapter.IngredientViewHolder>() {
+    private lateinit var binding: ItemIngredientBinding
+    fun updateData(newList: List<Ingredient>) {
+        ingredients = newList
+        notifyDataSetChanged()
+    }
     class IngredientViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val ivIcon: ImageView = itemView.findViewById(R.id.ivIngredientIcon)
         val tvName: TextView = itemView.findViewById(R.id.tvIngredientName)

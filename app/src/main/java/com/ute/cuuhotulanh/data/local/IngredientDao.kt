@@ -15,14 +15,14 @@ interface IngredientDao {
             " ORDER BY name_vi COLLATE NOCASE ASC")
     fun getAllIngredients(): Flow<List<IngredientEntity>>
     @Query("SELECT * FROM fridge_ingredients" +
-            " WHERE ingredient_id = :ingredientId" +
+            " WHERE id = :id" +
             " LIMIT 1")
-    suspend fun getIngredientById(ingredientId: Long): IngredientEntity?
+    suspend fun getIngredientById(id: Long): IngredientEntity?
     @Query("SELECT * FROM fridge_ingredients" +
         " WHERE ingredient_id = :ingredientId" +
-        " AND unit = :unit" +
+        " AND unit = :unit" + " AND expiry_date = :expiryDate" +
         " LIMIT 1")
-    suspend fun getByIngredientAndUnit(ingredientId: String, unit: String): IngredientEntity?
+    suspend fun getByIngredientUnitAndExpiry(ingredientId: String, unit: String, expiryDate: String): IngredientEntity?
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIngredient(ingredient: IngredientEntity): Long
     @Update
@@ -35,9 +35,10 @@ interface IngredientDao {
     @Transaction
     suspend fun addOrIncreaseIngredient(ingredient: IngredientEntity): Long {
         val existingIngredient =
-            getByIngredientAndUnit(
+            getByIngredientUnitAndExpiry(
                 ingredient.ingredientId,
-                ingredient.unit
+                ingredient.unit,
+                ingredient.expiryDate ?: ""
             )
         return if (existingIngredient == null) {
             insertIngredient(ingredient)
@@ -45,7 +46,6 @@ interface IngredientDao {
             val updatedIngredient =
                 existingIngredient.copy(
                     quantity = existingIngredient.quantity + ingredient.quantity,
-                    expiryDate = ingredient.expiryDate ?: existingIngredient.expiryDate,
                     note = ingredient.note ?: existingIngredient.note,
                     updatedAt = System.currentTimeMillis()
                 )

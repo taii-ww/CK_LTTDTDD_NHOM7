@@ -1,4 +1,4 @@
-package com.example.cuuhotulanh.data.local
+package com.ute.cuuhotulanh.data.local
 
 import android.content.Context
 
@@ -14,18 +14,12 @@ import com.ute.cuuhotulanh.data.local.IngredientEntity
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
-
     abstract fun ingredientDao(): IngredientDao
-
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
-        fun getDatabase(
-            context: Context
-        ): AppDatabase {
-
+        fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-
                 val instance =
                     Room.databaseBuilder(
                         context.applicationContext,
