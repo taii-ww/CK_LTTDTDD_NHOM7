@@ -11,22 +11,20 @@ import com.ute.cuuhotulanh.databinding.ItemIngredientBinding
 import com.ute.cuuhotulanh.model.Ingredient
 
 class IngredientAdapter(private var ingredients: List<Ingredient> = emptyList()) : RecyclerView.Adapter<IngredientAdapter.IngredientViewHolder>() {
-    private lateinit var binding: ItemIngredientBinding
     fun updateData(newList: List<Ingredient>) {
         ingredients = newList
         notifyDataSetChanged()
     }
-    class IngredientViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val ivIcon: ImageView = itemView.findViewById(R.id.ivIngredientIcon)
-        val tvName: TextView = itemView.findViewById(R.id.tvIngredientName)
-        val tvMeta: TextView = itemView.findViewById(R.id.tvIngredientMeta)
-        val tvUseSoon: TextView = itemView.findViewById(R.id.tvUseSoon)
+    class IngredientViewHolder(binding: ItemIngredientBinding) : RecyclerView.ViewHolder(binding.root) {
+        val ivIcon: ImageView = binding.ivIngredientIcon
+        val tvName: TextView = binding.tvIngredientName
+        val tvMeta: TextView = binding.tvIngredientMeta
+        val tvUseSoon: TextView = binding.tvUseSoon
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): IngredientViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_ingredient, parent, false)
-        return IngredientViewHolder(view)
+        val binding = ItemIngredientBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return IngredientViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: IngredientViewHolder, position: Int) {

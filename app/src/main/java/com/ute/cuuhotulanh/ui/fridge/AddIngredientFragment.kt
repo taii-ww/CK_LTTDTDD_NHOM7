@@ -12,6 +12,7 @@ import com.google.android.material.button.MaterialButton
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.data.local.IngredientEntity
 import com.ute.cuuhotulanh.databinding.FragmentAddIngredientBinding
+import com.ute.cuuhotulanh.util.IngredientTranslator
 import java.util.Calendar
 
 class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
@@ -24,13 +25,13 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
         binding = FragmentAddIngredientBinding.bind(view)
 
         val viewModel = ViewModelProvider(requireActivity())[FridgeViewModel::class.java]
-        val btnSave = view.findViewById<MaterialButton>(R.id.btnSaveIngredient)
 
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
         val units = listOf("Quả", "Gram", "Kg", "Lít", "Hộp", "Bó")
-        val adapter =
-            ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, units)
+
+        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, units)
+
         binding.autoUnit.setAdapter(adapter)
         binding.autoUnit.setText("Quả", false)
 
@@ -71,11 +72,13 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
         updateCategorySelection(view, categoryButtons)
 
-        btnSave.setOnClickListener {
+        binding.btnSaveIngredient.setOnClickListener {
             val name = binding.etIngredientName.text?.toString()?.trim().orEmpty()
             val quantity = binding.etQuantity.text?.toString()?.trim().orEmpty()
             val unit = binding.autoUnit.text?.toString()?.trim().orEmpty()
             val expiry = binding.etExpiryDate.text?.toString()?.trim().orEmpty()
+            val note = binding.etNote.text?.toString()?.trim().orEmpty()
+
 
             if (name.isBlank() || quantity.isBlank() || unit.isBlank() || expiry.isBlank()) {
                 Toast.makeText(requireContext(), "Vui lòng nhập đầy đủ thông tin", Toast.LENGTH_SHORT).show()
@@ -88,15 +91,16 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                 return@setOnClickListener
             }
 
-            val normalizedId = name.lowercase().replace(Regex("\\s+"), "_")
+            val normalizedId = name.trim().lowercase().replace(Regex("\\s+"), "_")
 
             val entity = IngredientEntity(
                 ingredientId = normalizedId,
                 NameVi = name,
-                apiName = name,
+                apiName = IngredientTranslator.toApiName(requireContext(), name),
                 category = selectedCategory,
                 quantity = quantityValue,
                 unit = unit,
+                note = note,
                 expiryDate = expiry
             )
 
