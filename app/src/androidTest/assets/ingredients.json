@@ -1,0 +1,1036 @@
+[
+  {
+    "id": "egg",
+    "nameVi": "Trứng gà",
+    "apiName": "egg",
+    "category": "Trứng",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "trứng",
+      "trứng gà"
+    ]
+  },
+  {
+    "id": "tomato",
+    "nameVi": "Cà chua",
+    "apiName": "tomato",
+    "category": "Rau củ",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "cà chua"
+    ]
+  },
+  {
+    "id": "carrot",
+    "nameVi": "Cà rốt",
+    "apiName": "carrot",
+    "category": "Rau củ",
+    "defaultUnit": "củ",
+    "synonyms": [
+      "cà rốt"
+    ]
+  },
+  {
+    "id": "potato",
+    "nameVi": "Khoai tây",
+    "apiName": "potato",
+    "category": "Rau củ",
+    "defaultUnit": "củ",
+    "synonyms": [
+      "khoai tây"
+    ]
+  },
+  {
+    "id": "sweet_potato",
+    "nameVi": "Khoai lang",
+    "apiName": "sweet potato",
+    "category": "Rau củ",
+    "defaultUnit": "củ",
+    "synonyms": [
+      "khoai lang"
+    ]
+  },
+  {
+    "id": "onion",
+    "nameVi": "Hành tây",
+    "apiName": "onion",
+    "category": "Rau củ",
+    "defaultUnit": "củ",
+    "synonyms": [
+      "hành tây"
+    ]
+  },
+  {
+    "id": "shallot",
+    "nameVi": "Hành tím",
+    "apiName": "shallot",
+    "category": "Gia vị",
+    "defaultUnit": "củ",
+    "synonyms": [
+      "hành tím"
+    ]
+  },
+  {
+    "id": "garlic",
+    "nameVi": "Tỏi",
+    "apiName": "garlic",
+    "category": "Gia vị",
+    "defaultUnit": "tép",
+    "synonyms": [
+      "tỏi"
+    ]
+  },
+  {
+    "id": "spring_onion",
+    "nameVi": "Hành lá",
+    "apiName": "green onion",
+    "category": "Rau củ",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "hành lá",
+      "hành hoa"
+    ]
+  },
+  {
+    "id": "cabbage",
+    "nameVi": "Bắp cải",
+    "apiName": "cabbage",
+    "category": "Rau củ",
+    "defaultUnit": "cái",
+    "synonyms": [
+      "bắp cải"
+    ]
+  },
+  {
+    "id": "napa_cabbage",
+    "nameVi": "Cải thảo",
+    "apiName": "napa cabbage",
+    "category": "Rau củ",
+    "defaultUnit": "cây",
+    "synonyms": [
+      "cải thảo"
+    ]
+  },
+  {
+    "id": "lettuce",
+    "nameVi": "Xà lách",
+    "apiName": "lettuce",
+    "category": "Rau củ",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "xà lách"
+    ]
+  },
+  {
+    "id": "spinach",
+    "nameVi": "Rau bina",
+    "apiName": "spinach",
+    "category": "Rau củ",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "rau bina",
+      "rau chân vịt"
+    ]
+  },
+  {
+    "id": "bok_choy",
+    "nameVi": "Cải thìa",
+    "apiName": "bok choy",
+    "category": "Rau củ",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "cải thìa"
+    ]
+  },
+  {
+    "id": "water_spinach",
+    "nameVi": "Rau muống",
+    "apiName": "water spinach",
+    "category": "Rau củ",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "rau muống"
+    ]
+  },
+  {
+    "id": "broccoli",
+    "nameVi": "Bông cải xanh",
+    "apiName": "broccoli",
+    "category": "Rau củ",
+    "defaultUnit": "cái",
+    "synonyms": [
+      "bông cải xanh",
+      "súp lơ xanh"
+    ]
+  },
+  {
+    "id": "cauliflower",
+    "nameVi": "Bông cải trắng",
+    "apiName": "cauliflower",
+    "category": "Rau củ",
+    "defaultUnit": "cái",
+    "synonyms": [
+      "bông cải trắng",
+      "súp lơ trắng"
+    ]
+  },
+  {
+    "id": "cucumber",
+    "nameVi": "Dưa leo",
+    "apiName": "cucumber",
+    "category": "Rau củ",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "dưa leo",
+      "dưa chuột"
+    ]
+  },
+  {
+    "id": "eggplant",
+    "nameVi": "Cà tím",
+    "apiName": "eggplant",
+    "category": "Rau củ",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "cà tím"
+    ]
+  },
+  {
+    "id": "bell_pepper",
+    "nameVi": "Ớt chuông",
+    "apiName": "bell pepper",
+    "category": "Rau củ",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "ớt chuông"
+    ]
+  },
+  {
+    "id": "chili_pepper",
+    "nameVi": "Ớt hiểm",
+    "apiName": "chili pepper",
+    "category": "Gia vị",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "ớt hiểm",
+      "ớt cay"
+    ]
+  },
+  {
+    "id": "pumpkin",
+    "nameVi": "Bí đỏ",
+    "apiName": "pumpkin",
+    "category": "Rau củ",
+    "defaultUnit": "miếng",
+    "synonyms": [
+      "bí đỏ",
+      "bí ngô"
+    ]
+  },
+  {
+    "id": "bitter_melon",
+    "nameVi": "Khổ qua",
+    "apiName": "bitter melon",
+    "category": "Rau củ",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "khổ qua",
+      "mướp đắng"
+    ]
+  },
+  {
+    "id": "okra",
+    "nameVi": "Đậu bắp",
+    "apiName": "okra",
+    "category": "Rau củ",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu bắp"
+    ]
+  },
+  {
+    "id": "green_beans",
+    "nameVi": "Đậu que",
+    "apiName": "green beans",
+    "category": "Rau củ",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu que",
+      "đậu cô ve"
+    ]
+  },
+  {
+    "id": "peas",
+    "nameVi": "Đậu Hà Lan",
+    "apiName": "peas",
+    "category": "Rau củ",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu hà lan"
+    ]
+  },
+  {
+    "id": "corn",
+    "nameVi": "Bắp ngô",
+    "apiName": "corn",
+    "category": "Rau củ",
+    "defaultUnit": "trái",
+    "synonyms": [
+      "bắp",
+      "ngô"
+    ]
+  },
+  {
+    "id": "mushroom",
+    "nameVi": "Nấm rơm",
+    "apiName": "straw mushrooms",
+    "category": "Rau củ",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "nấm rơm"
+    ]
+  },
+  {
+    "id": "shiitake",
+    "nameVi": "Nấm hương",
+    "apiName": "shiitake mushrooms",
+    "category": "Rau củ",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "nấm hương",
+      "nấm đông cô"
+    ]
+  },
+  {
+    "id": "oyster_mushroom",
+    "nameVi": "Nấm bào ngư",
+    "apiName": "oyster mushrooms",
+    "category": "Rau củ",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "nấm bào ngư"
+    ]
+  },
+  {
+    "id": "bean_sprouts",
+    "nameVi": "Giá đỗ",
+    "apiName": "bean sprouts",
+    "category": "Rau củ",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "giá đỗ",
+      "giá"
+    ]
+  },
+  {
+    "id": "celery",
+    "nameVi": "Cần tây",
+    "apiName": "celery",
+    "category": "Rau củ",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "cần tây"
+    ]
+  },
+  {
+    "id": "coriander",
+    "nameVi": "Rau mùi",
+    "apiName": "cilantro",
+    "category": "Rau thơm",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "rau mùi",
+      "ngò rí"
+    ]
+  },
+  {
+    "id": "thai_basil",
+    "nameVi": "Húng quế",
+    "apiName": "Thai basil",
+    "category": "Rau thơm",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "húng quế"
+    ]
+  },
+  {
+    "id": "mint",
+    "nameVi": "Bạc hà",
+    "apiName": "mint",
+    "category": "Rau thơm",
+    "defaultUnit": "bó",
+    "synonyms": [
+      "bạc hà",
+      "húng lủi"
+    ]
+  },
+  {
+    "id": "lemongrass",
+    "nameVi": "Sả",
+    "apiName": "lemongrass",
+    "category": "Gia vị",
+    "defaultUnit": "cây",
+    "synonyms": [
+      "sả"
+    ]
+  },
+  {
+    "id": "ginger",
+    "nameVi": "Gừng",
+    "apiName": "ginger",
+    "category": "Gia vị",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "gừng"
+    ]
+  },
+  {
+    "id": "turmeric",
+    "nameVi": "Nghệ",
+    "apiName": "turmeric",
+    "category": "Gia vị",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "nghệ"
+    ]
+  },
+  {
+    "id": "radish",
+    "nameVi": "Củ cải đỏ",
+    "apiName": "radish",
+    "category": "Rau củ",
+    "defaultUnit": "củ",
+    "synonyms": [
+      "củ cải đỏ"
+    ]
+  },
+  {
+    "id": "daikon",
+    "nameVi": "Củ cải trắng",
+    "apiName": "daikon",
+    "category": "Rau củ",
+    "defaultUnit": "củ",
+    "synonyms": [
+      "củ cải trắng"
+    ]
+  },
+  {
+    "id": "chayote",
+    "nameVi": "Su su",
+    "apiName": "chayote",
+    "category": "Rau củ",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "su su"
+    ]
+  },
+  {
+    "id": "chicken",
+    "nameVi": "Thịt gà",
+    "apiName": "chicken",
+    "category": "Thịt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "thịt gà",
+      "gà"
+    ]
+  },
+  {
+    "id": "pork",
+    "nameVi": "Thịt heo",
+    "apiName": "pork",
+    "category": "Thịt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "thịt heo",
+      "thịt lợn"
+    ]
+  },
+  {
+    "id": "beef",
+    "nameVi": "Thịt bò",
+    "apiName": "beef",
+    "category": "Thịt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "thịt bò"
+    ]
+  },
+  {
+    "id": "minced_pork",
+    "nameVi": "Thịt heo xay",
+    "apiName": "ground pork",
+    "category": "Thịt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "thịt heo xay",
+      "thịt lợn xay"
+    ]
+  },
+  {
+    "id": "duck",
+    "nameVi": "Thịt vịt",
+    "apiName": "duck",
+    "category": "Thịt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "thịt vịt"
+    ]
+  },
+  {
+    "id": "bacon",
+    "nameVi": "Thịt xông khói",
+    "apiName": "bacon",
+    "category": "Thịt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "thịt xông khói"
+    ]
+  },
+  {
+    "id": "sausage",
+    "nameVi": "Xúc xích",
+    "apiName": "sausage",
+    "category": "Thịt",
+    "defaultUnit": "cây",
+    "synonyms": [
+      "xúc xích"
+    ]
+  },
+  {
+    "id": "fish",
+    "nameVi": "Cá",
+    "apiName": "fish",
+    "category": "Hải sản",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "cá"
+    ]
+  },
+  {
+    "id": "salmon",
+    "nameVi": "Cá hồi",
+    "apiName": "salmon",
+    "category": "Hải sản",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "cá hồi"
+    ]
+  },
+  {
+    "id": "tuna",
+    "nameVi": "Cá ngừ",
+    "apiName": "tuna",
+    "category": "Hải sản",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "cá ngừ"
+    ]
+  },
+  {
+    "id": "shrimp",
+    "nameVi": "Tôm",
+    "apiName": "shrimp",
+    "category": "Hải sản",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "tôm"
+    ]
+  },
+  {
+    "id": "squid",
+    "nameVi": "Mực",
+    "apiName": "squid",
+    "category": "Hải sản",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "mực"
+    ]
+  },
+  {
+    "id": "crab",
+    "nameVi": "Cua",
+    "apiName": "crab",
+    "category": "Hải sản",
+    "defaultUnit": "con",
+    "synonyms": [
+      "cua"
+    ]
+  },
+  {
+    "id": "tofu",
+    "nameVi": "Đậu phụ",
+    "apiName": "tofu",
+    "category": "Đạm thực vật",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu phụ",
+      "đậu hũ"
+    ]
+  },
+  {
+    "id": "milk",
+    "nameVi": "Sữa tươi",
+    "apiName": "milk",
+    "category": "Sữa và chế phẩm",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "sữa tươi",
+      "sữa"
+    ]
+  },
+  {
+    "id": "yogurt",
+    "nameVi": "Sữa chua",
+    "apiName": "yogurt",
+    "category": "Sữa và chế phẩm",
+    "defaultUnit": "hũ",
+    "synonyms": [
+      "sữa chua",
+      "yaourt"
+    ]
+  },
+  {
+    "id": "cheese",
+    "nameVi": "Phô mai",
+    "apiName": "cheese",
+    "category": "Sữa và chế phẩm",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "phô mai",
+      "pho mai"
+    ]
+  },
+  {
+    "id": "butter",
+    "nameVi": "Bơ lạt",
+    "apiName": "butter",
+    "category": "Sữa và chế phẩm",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "bơ lạt",
+      "bơ"
+    ]
+  },
+  {
+    "id": "rice",
+    "nameVi": "Gạo",
+    "apiName": "rice",
+    "category": "Tinh bột",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "gạo"
+    ]
+  },
+  {
+    "id": "cooked_rice",
+    "nameVi": "Cơm chín",
+    "apiName": "cooked rice",
+    "category": "Tinh bột",
+    "defaultUnit": "chén",
+    "synonyms": [
+      "cơm",
+      "cơm nguội"
+    ]
+  },
+  {
+    "id": "rice_noodles",
+    "nameVi": "Bánh phở",
+    "apiName": "rice noodles",
+    "category": "Tinh bột",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "bánh phở",
+      "phở"
+    ]
+  },
+  {
+    "id": "vermicelli",
+    "nameVi": "Bún tươi",
+    "apiName": "vermicelli",
+    "category": "Tinh bột",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "bún",
+      "bún tươi"
+    ]
+  },
+  {
+    "id": "wheat_noodles",
+    "nameVi": "Mì trứng",
+    "apiName": "egg noodles",
+    "category": "Tinh bột",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "mì trứng"
+    ]
+  },
+  {
+    "id": "pasta",
+    "nameVi": "Mì Ý",
+    "apiName": "pasta",
+    "category": "Tinh bột",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "mì ý",
+      "pasta"
+    ]
+  },
+  {
+    "id": "bread",
+    "nameVi": "Bánh mì",
+    "apiName": "bread",
+    "category": "Tinh bột",
+    "defaultUnit": "ổ",
+    "synonyms": [
+      "bánh mì"
+    ]
+  },
+  {
+    "id": "oats",
+    "nameVi": "Yến mạch",
+    "apiName": "oats",
+    "category": "Tinh bột",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "yến mạch"
+    ]
+  },
+  {
+    "id": "flour",
+    "nameVi": "Bột mì",
+    "apiName": "all-purpose flour",
+    "category": "Tinh bột",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "bột mì"
+    ]
+  },
+  {
+    "id": "peanuts",
+    "nameVi": "Đậu phộng",
+    "apiName": "peanuts",
+    "category": "Các loại hạt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu phộng",
+      "lạc"
+    ]
+  },
+  {
+    "id": "cashew",
+    "nameVi": "Hạt điều",
+    "apiName": "cashews",
+    "category": "Các loại hạt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "hạt điều"
+    ]
+  },
+  {
+    "id": "sesame",
+    "nameVi": "Mè",
+    "apiName": "sesame seeds",
+    "category": "Các loại hạt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "mè",
+      "vừng"
+    ]
+  },
+  {
+    "id": "mung_bean",
+    "nameVi": "Đậu xanh",
+    "apiName": "mung beans",
+    "category": "Các loại hạt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu xanh"
+    ]
+  },
+  {
+    "id": "black_bean",
+    "nameVi": "Đậu đen",
+    "apiName": "black beans",
+    "category": "Các loại hạt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu đen"
+    ]
+  },
+  {
+    "id": "chickpea",
+    "nameVi": "Đậu gà",
+    "apiName": "chickpeas",
+    "category": "Các loại hạt",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đậu gà"
+    ]
+  },
+  {
+    "id": "banana",
+    "nameVi": "Chuối",
+    "apiName": "banana",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "chuối"
+    ]
+  },
+  {
+    "id": "apple",
+    "nameVi": "Táo",
+    "apiName": "apple",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "táo"
+    ]
+  },
+  {
+    "id": "orange",
+    "nameVi": "Cam",
+    "apiName": "orange",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "cam"
+    ]
+  },
+  {
+    "id": "lemon",
+    "nameVi": "Chanh vàng",
+    "apiName": "lemon",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "chanh vàng"
+    ]
+  },
+  {
+    "id": "lime",
+    "nameVi": "Chanh xanh",
+    "apiName": "lime",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "chanh xanh",
+      "chanh"
+    ]
+  },
+  {
+    "id": "mango",
+    "nameVi": "Xoài",
+    "apiName": "mango",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "xoài"
+    ]
+  },
+  {
+    "id": "papaya",
+    "nameVi": "Đu đủ",
+    "apiName": "papaya",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "đu đủ"
+    ]
+  },
+  {
+    "id": "watermelon",
+    "nameVi": "Dưa hấu",
+    "apiName": "watermelon",
+    "category": "Trái cây",
+    "defaultUnit": "miếng",
+    "synonyms": [
+      "dưa hấu"
+    ]
+  },
+  {
+    "id": "avocado",
+    "nameVi": "Bơ",
+    "apiName": "avocado",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "bơ sáp",
+      "trái bơ"
+    ]
+  },
+  {
+    "id": "dragon_fruit",
+    "nameVi": "Thanh long",
+    "apiName": "dragon fruit",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "thanh long"
+    ]
+  },
+  {
+    "id": "coconut",
+    "nameVi": "Dừa",
+    "apiName": "coconut",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "dừa"
+    ]
+  },
+  {
+    "id": "grape",
+    "nameVi": "Nho",
+    "apiName": "grapes",
+    "category": "Trái cây",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "nho"
+    ]
+  },
+  {
+    "id": "strawberry",
+    "nameVi": "Dâu tây",
+    "apiName": "strawberries",
+    "category": "Trái cây",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "dâu tây"
+    ]
+  },
+  {
+    "id": "pear",
+    "nameVi": "Lê",
+    "apiName": "pear",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "lê"
+    ]
+  },
+  {
+    "id": "guava",
+    "nameVi": "Ổi",
+    "apiName": "guava",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "ổi"
+    ]
+  },
+  {
+    "id": "pineapple",
+    "nameVi": "Dứa",
+    "apiName": "pineapple",
+    "category": "Trái cây",
+    "defaultUnit": "quả",
+    "synonyms": [
+      "dứa",
+      "thơm"
+    ]
+  },
+  {
+    "id": "fish_sauce",
+    "nameVi": "Nước mắm",
+    "apiName": "fish sauce",
+    "category": "Gia vị",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "nước mắm"
+    ]
+  },
+  {
+    "id": "soy_sauce",
+    "nameVi": "Nước tương",
+    "apiName": "soy sauce",
+    "category": "Gia vị",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "nước tương",
+      "xì dầu"
+    ]
+  },
+  {
+    "id": "oyster_sauce",
+    "nameVi": "Dầu hào",
+    "apiName": "oyster sauce",
+    "category": "Gia vị",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "dầu hào"
+    ]
+  },
+  {
+    "id": "sugar",
+    "nameVi": "Đường",
+    "apiName": "sugar",
+    "category": "Gia vị",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "đường"
+    ]
+  },
+  {
+    "id": "salt",
+    "nameVi": "Muối",
+    "apiName": "salt",
+    "category": "Gia vị",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "muối"
+    ]
+  },
+  {
+    "id": "black_pepper",
+    "nameVi": "Tiêu đen",
+    "apiName": "black pepper",
+    "category": "Gia vị",
+    "defaultUnit": "gram",
+    "synonyms": [
+      "tiêu",
+      "tiêu đen"
+    ]
+  },
+  {
+    "id": "cooking_oil",
+    "nameVi": "Dầu ăn",
+    "apiName": "vegetable oil",
+    "category": "Gia vị",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "dầu ăn"
+    ]
+  },
+  {
+    "id": "chili_sauce",
+    "nameVi": "Tương ớt",
+    "apiName": "chili sauce",
+    "category": "Gia vị",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "tương ớt"
+    ]
+  },
+  {
+    "id": "vinegar",
+    "nameVi": "Giấm",
+    "apiName": "vinegar",
+    "category": "Gia vị",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "giấm"
+    ]
+  },
+  {
+    "id": "tomato_sauce",
+    "nameVi": "Tương cà",
+    "apiName": "tomato sauce",
+    "category": "Gia vị",
+    "defaultUnit": "ml",
+    "synonyms": [
+      "tương cà"
+    ]
+  }
+]
