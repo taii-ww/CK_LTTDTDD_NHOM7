@@ -1,6 +1,7 @@
 package com.ute.cuuhotulanh.model
 
 data class Ingredient(
+    val id: Long = 0,
     val name: String,
     val quantity: Int,
     val unit: String,

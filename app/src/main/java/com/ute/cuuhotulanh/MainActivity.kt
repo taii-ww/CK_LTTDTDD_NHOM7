@@ -4,15 +4,12 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat.enableEdgeToEdge
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.ute.cuuhotulanh.databinding.ActivityMainBinding
 import com.ute.cuuhotulanh.ui.FavoritesFragment
-import com.ute.cuuhotulanh.ui.FridgeFragment
+import com.ute.cuuhotulanh.ui.fridge.FridgeFragment
 import com.ute.cuuhotulanh.ui.home.HomeFragment
-import com.ute.cuuhotulanh.ui.RecipeDetailFragment
-import com.ute.cuuhotulanh.ui.RecipeListFragment
 
 class MainActivity : AppCompatActivity() {
 
