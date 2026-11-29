@@ -408,19 +408,48 @@
                     android:textSize="16sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSaveIngredient"
+
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_gravity="bottom|center_horizontal"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="✓ Lưu nguyên liệu"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:backgroundTint="@color/green_dark"
-                app:cornerRadius="16dp" />
+                android:paddingTop="10dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSaveIngredient"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:text="Lưu nguyên liệu"
+                    android:layout_weight="1"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:backgroundTint="@color/green_dark"
+                    app:cornerRadius="16dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/btnDeleteIngredient"
+                    app:layout_constraintStart_toStartOf="parent"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDeleteIngredient"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:text="Xóa nguyên liệu"
+                    android:layout_weight="1"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:visibility="gone"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:backgroundTint="@color/red"
+                    app:cornerRadius="16dp"
+                    app:layout_constraintTop_toTopOf="@id/btnSaveIngredient"
+                    app:layout_constraintStart_toEndOf="@id/btnSaveIngredient"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>

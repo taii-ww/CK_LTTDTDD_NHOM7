@@ -20,8 +20,8 @@ class IngredientRepository(private val ingredientDao: IngredientDao) {
             ingredient.copy(updatedAt = System.currentTimeMillis())
         )
     }
-    suspend fun deleteIngredient(ingredient: IngredientEntity): Int {
-        return ingredientDao.deleteIngredient(ingredient)
+    suspend fun deleteIngredientById(id: Long): Int {
+        return ingredientDao.deleteIngredientById(id)
     }
     suspend fun getIngredientById(id: Long): IngredientEntity? {
         return ingredientDao.getIngredientById(id)

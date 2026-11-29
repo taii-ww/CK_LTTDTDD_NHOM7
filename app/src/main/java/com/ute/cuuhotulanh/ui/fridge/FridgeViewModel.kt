@@ -19,6 +19,38 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
         repository = IngredientRepository(dao)
         allIngredients = repository.allIngredients
     }
+    fun updateIngredient(ingredient: IngredientEntity, onSuccess: () -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.updateIngredient(ingredient)
+                withContext(Dispatchers.Main) {
+                    onSuccess()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onError(e.message ?: "Không thể lưu cập nhật nguyên liệu")
+                }
+            }
+        }
+    }
+    suspend fun getIngredientById(id: Long): IngredientEntity? {
+        return withContext(Dispatchers.IO) {
+            try {
+                repository.getIngredientById(id)
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+    suspend fun DeleteIngredientById(id: Long): Int? {
+        return withContext(Dispatchers.IO) {
+            try {
+                repository.deleteIngredientById(id)
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
     fun addIngredient(ingredient: IngredientEntity, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

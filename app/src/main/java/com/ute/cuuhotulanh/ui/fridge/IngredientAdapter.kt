@@ -10,7 +10,7 @@ import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.databinding.ItemIngredientBinding
 import com.ute.cuuhotulanh.model.Ingredient
 
-class IngredientAdapter(private var ingredients: List<Ingredient> = emptyList()) : RecyclerView.Adapter<IngredientAdapter.IngredientViewHolder>() {
+class IngredientAdapter(private var ingredients: List<Ingredient> = emptyList(), private val onItemClick: (Ingredient) -> Unit) : RecyclerView.Adapter<IngredientAdapter.IngredientViewHolder>() {
     fun updateData(newList: List<Ingredient>) {
         ingredients = newList
         notifyDataSetChanged()
@@ -20,6 +20,7 @@ class IngredientAdapter(private var ingredients: List<Ingredient> = emptyList())
         val tvName: TextView = binding.tvIngredientName
         val tvMeta: TextView = binding.tvIngredientMeta
         val tvUseSoon: TextView = binding.tvUseSoon
+        val ivArrow: ImageView = binding.ivArrow
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): IngredientViewHolder {
@@ -33,7 +34,9 @@ class IngredientAdapter(private var ingredients: List<Ingredient> = emptyList())
         holder.ivIcon.setImageResource(ingredient.imageRes)
         holder.tvName.text = ingredient.name
         holder.tvMeta.text = "${ingredient.quantity} ${ingredient.unit} · ${ingredient.expiry}"
-
+        holder.itemView.setOnClickListener {
+            onItemClick(ingredient)
+        }
         if (ingredient.shouldUseSoon) {
             holder.tvUseSoon.visibility = View.VISIBLE
         } else {

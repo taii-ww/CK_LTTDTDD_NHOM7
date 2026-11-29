@@ -27,7 +27,9 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
         super.onViewCreated(view, savedInstanceState)
         binding = FragmentFridgeBinding.bind(view)
 
-        adapter = IngredientAdapter()
+        adapter = IngredientAdapter(){ selectedIngredient ->
+            navigateToIngredientDetail(selectedIngredient.id)
+        }
         binding.rvIngredients.layoutManager = LinearLayoutManager(requireContext())
         binding.rvIngredients.adapter = adapter
 
@@ -49,10 +51,22 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
                 .commit()
         }
     }
+    private fun navigateToIngredientDetail(id: Long){
+        val fragment = AddIngredientFragment()
 
+        val bundle = Bundle()
+        bundle.putLong("ingredient_id", id)
+        fragment.arguments = bundle
+
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
     private fun IngredientEntity.toUiModel(): Ingredient {
         val (expiryText, useSoon) = formatExpiry(expiryDate)
         return Ingredient(
+            id = id,
             name = NameVi,
             quantity = quantity.toInt(),
             unit = unit,

@@ -21,13 +21,13 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
     private var selectedCategory: String = "Rau củ"
     private lateinit var binding: FragmentAddIngredientBinding
-
+    private var editingIngredientId: Long = -1L
+    private var existingIngredient: IngredientEntity? = null
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding = FragmentAddIngredientBinding.bind(view)
-
         val viewModel = ViewModelProvider(requireActivity())[FridgeViewModel::class.java]
-
+        editingIngredientId = arguments?.getLong("ingredient_id", -1L) ?: -1L
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
         val units = listOf("Quả", "Gram", "Kg", "Lít", "Hộp", "Bó")
@@ -72,9 +72,30 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                 updateCategorySelection(view, categoryButtons)
             }
         }
-
         updateCategorySelection(view, categoryButtons)
-
+        if (editingIngredientId != -1L) {
+            binding.btnSaveIngredient.text = "Cập nhật nguyên liệu"
+            binding.btnDeleteIngredient.visibility = View.VISIBLE
+            viewLifecycleOwner.lifecycleScope.launch {
+                val item = viewModel.getIngredientById(editingIngredientId)
+                if (item != null) {
+                    existingIngredient = item
+                    binding.etIngredientName.setText(item.NameVi)
+                    binding.etQuantity.setText(item.quantity.toString())
+                    binding.autoUnit.setText(item.unit, false)
+                    binding.etExpiryDate.setText(item.expiryDate)
+                    binding.etNote.setText(item.note)
+                    selectedCategory = item.category
+                    updateCategorySelection(view, categoryButtons)
+                }
+            }
+        }
+        binding.btnDeleteIngredient.setOnClickListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                viewModel.DeleteIngredientById(editingIngredientId)
+                parentFragmentManager.popBackStack()
+            }
+        }
         binding.btnSaveIngredient.setOnClickListener {
             val name = binding.etIngredientName.text?.toString()?.trim().orEmpty()
             val quantity = binding.etQuantity.text?.toString()?.trim().orEmpty()
@@ -102,35 +123,58 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             val normalizedId = name.trim().lowercase().replace(Regex("\\s+"), "_")
             binding.btnSaveIngredient.isEnabled = false
             viewLifecycleOwner.lifecycleScope.launch {
-                val entity = IngredientEntity(
-                    ingredientId = normalizedId,
-                    NameVi = name,
-                    apiName = IngredientTranslator.toApiName(requireContext(), name),
-                    category = selectedCategory,
-                    quantity = quantityValue,
-                    unit = unit,
-                    note = note,
-                    expiryDate = expiry
-                )
+                if (editingIngredientId == -1L) {
+                    val entity = IngredientEntity(
+                        ingredientId = normalizedId,
+                        NameVi = name,
+                        apiName = IngredientTranslator.toApiName(requireContext(), name),
+                        category = selectedCategory,
+                        quantity = quantityValue,
+                        unit = unit,
+                        note = note,
+                        expiryDate = expiry
+                    )
 
-                viewModel.addIngredient(
-                    ingredient = entity,
-                    onSuccess = {
-                        if (!isAdded) return@addIngredient
-                        binding.btnSaveIngredient.isEnabled = true
-                        Toast.makeText(
-                            requireContext(),
-                            "Đã thêm nguyên liệu: $name ($selectedCategory)",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        parentFragmentManager.popBackStack()
-                    },
-                    onError = { message ->
-                        if (!isAdded) return@addIngredient
-                        binding.btnSaveIngredient.isEnabled = true
-                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
-                    }
-                )
+                    viewModel.addIngredient(
+                        ingredient = entity,
+                        onSuccess = {
+                            if (!isAdded) return@addIngredient
+                            binding.btnSaveIngredient.isEnabled = true
+                            Toast.makeText(
+                                requireContext(),
+                                "Đã thêm nguyên liệu: $name ($selectedCategory)",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            parentFragmentManager.popBackStack()
+                        },
+                        onError = { message ->
+                            if (!isAdded) return@addIngredient
+                            binding.btnSaveIngredient.isEnabled = true
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }else {
+                    val updatedEntity = existingIngredient!!.copy(
+                        ingredientId = normalizedId,
+                        NameVi = name,
+                        apiName = IngredientTranslator.toApiName(requireContext(), name),
+                        category = selectedCategory,
+                        quantity = quantityValue,
+                        unit = unit,
+                        note = note,
+                        expiryDate = expiry
+                    )
+                    viewModel.updateIngredient(
+                        ingredient = updatedEntity,
+                        onSuccess = {
+                            Toast.makeText(requireContext(), "Đã cập nhật: $name", Toast.LENGTH_SHORT).show()
+                            parentFragmentManager.popBackStack()
+                            binding.btnDeleteIngredient.visibility = View.GONE
+                        },
+                        onError = { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+                    )
+                }
+
             }
         }
     }
