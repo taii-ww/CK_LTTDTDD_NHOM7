@@ -8,11 +8,13 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.data.local.IngredientEntity
 import com.ute.cuuhotulanh.databinding.FragmentAddIngredientBinding
 import com.ute.cuuhotulanh.util.IngredientTranslator
+import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
@@ -30,7 +32,8 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
         val units = listOf("Quả", "Gram", "Kg", "Lít", "Hộp", "Bó")
 
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, units)
+        val adapter =
+            ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, units)
 
         binding.autoUnit.setAdapter(adapter)
         binding.autoUnit.setText("Quả", false)
@@ -81,43 +84,54 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
 
             if (name.isBlank() || quantity.isBlank() || unit.isBlank() || expiry.isBlank()) {
-                Toast.makeText(requireContext(), "Vui lòng nhập đầy đủ thông tin", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    "Vui lòng nhập đầy đủ thông tin",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
 
             val quantityValue = quantity.toDoubleOrNull()
             if (quantityValue == null || quantityValue <= 0) {
-                Toast.makeText(requireContext(), "Số lượng phải lớn hơn 0", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Số lượng phải lớn hơn 0", Toast.LENGTH_SHORT)
+                    .show()
                 return@setOnClickListener
             }
 
             val normalizedId = name.trim().lowercase().replace(Regex("\\s+"), "_")
+            binding.btnSaveIngredient.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
+                val entity = IngredientEntity(
+                    ingredientId = normalizedId,
+                    NameVi = name,
+                    apiName = IngredientTranslator.toApiName(requireContext(), name),
+                    category = selectedCategory,
+                    quantity = quantityValue,
+                    unit = unit,
+                    note = note,
+                    expiryDate = expiry
+                )
 
-            val entity = IngredientEntity(
-                ingredientId = normalizedId,
-                NameVi = name,
-                apiName = IngredientTranslator.toApiName(requireContext(), name),
-                category = selectedCategory,
-                quantity = quantityValue,
-                unit = unit,
-                note = note,
-                expiryDate = expiry
-            )
-
-            viewModel.addIngredient(
-                ingredient = entity,
-                onSuccess = {
-                    Toast.makeText(
-                        requireContext(),
-                        "Đã thêm nguyên liệu: $name ($selectedCategory)",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    parentFragmentManager.popBackStack()
-                },
-                onError = { message ->
-                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
-                }
-            )
+                viewModel.addIngredient(
+                    ingredient = entity,
+                    onSuccess = {
+                        if (!isAdded) return@addIngredient
+                        binding.btnSaveIngredient.isEnabled = true
+                        Toast.makeText(
+                            requireContext(),
+                            "Đã thêm nguyên liệu: $name ($selectedCategory)",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        parentFragmentManager.popBackStack()
+                    },
+                    onError = { message ->
+                        if (!isAdded) return@addIngredient
+                        binding.btnSaveIngredient.isEnabled = true
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
         }
     }
 

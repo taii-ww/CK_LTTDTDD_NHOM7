@@ -10,9 +10,10 @@ import com.ute.cuuhotulanh.data.local.IngredientEntity
 
 @Database(
     entities = [IngredientEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
+
 abstract class AppDatabase : RoomDatabase() {
     abstract fun ingredientDao(): IngredientDao
     companion object {
@@ -25,7 +26,9 @@ abstract class AppDatabase : RoomDatabase() {
                         context.applicationContext,
                         AppDatabase::class.java,
                         "cuu_ho_tu_lanh.db"
-                    ).build()
+                    )
+                        .fallbackToDestructiveMigration(true)
+                        .build()
                 INSTANCE = instance
                 instance
             }
