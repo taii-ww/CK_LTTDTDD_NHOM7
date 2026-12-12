@@ -113,14 +113,14 @@ Giao diện sử dụng **XML Layout truyền thống**, không sử dụng Jetp
 ### Endpoint đã chọn
 **Dùng chính: `GET /recipes/complexSearch`** với `includeIngredients` + `fillIngredients=true` + `addRecipeInformation=true` (+ `sort=min-missing-ingredients`).
 - Một lần gọi cho đủ: số có/thiếu (`usedIngredientCount`, `missedIngredientCount`), danh sách used/missed, `readyInMinutes`, `servings`, các bước nấu.
-- Chi phí theo tài liệu tham khảo: ~1 điểm/lần gọi + ~0,01 điểm/món trả về (chưa xác nhận phụ phí của `addRecipeInformation` — kiểm tra bằng header `X-API-Quota-Request` khi test).
+- Chi phí: ~1.6 điểm/lần gọi 10 món (đo thực tế, đã gồm fillIngredients + addRecipeInformation).
 
 **Dự phòng:** `findByIngredients` + `informationBulk` (chỉ dùng nếu test Logcat cho thấy complexSearch thiếu `readyInMinutes` hoặc số đếm). `findByIngredients` không trả thời gian nấu, nên cần thêm 1 lần gọi `informationBulk` → tốn quota hơn.
 
-> Chưa xác nhận bằng lần gọi thực tế: môi trường chưa tìm thấy adb/thiết bị; cần chạy smoke test và kiểm tra Logcat.
+> Đã xác nhận bằng test thật (12/12/2026, query egg, tomato): complexSearch trả đủ readyInMinutes, usedIngredientCount, missedIngredientCount, used/missed names; không cần findByIngredients + informationBulk.
 
 ### Quota thực tế
-- Gói: Free — điểm/ngày: `___` (điền theo Dashboard của tài khoản nhóm).
+- Gói Free: 50 điểm/ngày (đo từ header: used 3.2 + left 46.8). Mỗi lần gọi complexSearch 10 món tốn 1.6 điểm (X-API-Quota-Request) → khoảng 31 lần gọi/ngày.
 - Hết quota → API trả HTTP **402**; gọi quá nhanh → **429**. App hiển thị lỗi "hết lượt tra cứu" (`RecipeError.Quota`).
 - Theo dõi bằng header `X-API-Quota-Used` / `X-API-Quota-Left` (xem trong Logcat khi build debug).
 

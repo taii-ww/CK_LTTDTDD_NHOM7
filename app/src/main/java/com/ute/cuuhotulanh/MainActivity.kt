@@ -6,8 +6,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import com.ute.cuuhotulanh.databinding.ActivityMainBinding
 import com.ute.cuuhotulanh.ui.FavoritesFragment
 import com.ute.cuuhotulanh.ui.fridge.FridgeFragment
@@ -19,7 +17,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        lifecycleScope.launch { com.ute.cuuhotulanh.debug.SpoonacularSmokeTest.run() } // TODO-DEBUG: xóa sau khi test
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
