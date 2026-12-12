@@ -20,5 +20,6 @@ data class RecipeDto(
     val unusedIngredients: List<IngredientDto>? = null,
     // Có khi addRecipeInformation=true hoặc gọi /information, /informationBulk
     val extendedIngredients: List<IngredientDto>? = null,
-    val analyzedInstructions: List<InstructionDto>? = null
+    val analyzedInstructions: List<InstructionDto>? = null,
+    val instructions: String? = null
 )

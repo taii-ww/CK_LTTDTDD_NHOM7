@@ -19,6 +19,8 @@ class RecipeRepository(
     companion object {
         // Lưu kết quả trong process để tiết kiệm quota.
         private val recipeCache = mutableMapOf<String, List<Recipe>>()
+        // Tiết kiệm quota Free 50 điểm/ngày.
+        private val detailCache = mutableMapOf<Int, RecipeDto>()
     }
 
     suspend fun findRecipes(
@@ -53,6 +55,11 @@ class RecipeRepository(
     }
 
     /** Chi tiết 1 món (cho màn Chi tiết). */
-    suspend fun getRecipeDetailDto(id: Int): Result<RecipeDto> =
-        safeApiCall { api.getRecipeInformation(id) }
+    suspend fun getRecipeDetailDto(id: Int, forceRefresh: Boolean = false): Result<RecipeDto> {
+        if (!forceRefresh) {
+            synchronized(detailCache) { detailCache[id] }?.let { return Result.success(it) }
+        }
+        return safeApiCall { api.getRecipeInformation(id) }
+            .onSuccess { detail -> synchronized(detailCache) { detailCache[id] = detail } }
+    }
 }
