@@ -25,11 +25,12 @@ class RecipeAdapter (private val recipes: List<Recipe>,private val onItemClick: 
     }
     override fun onBindViewHolder(holder: RecipeViewHolder, position: Int) {
         val recipe = recipes[position]
-        holder.imageView?.setImageResource(recipe.image)
+        // TODO Glide: load recipe.imageUrl
+        holder.imageView?.setImageResource(R.drawable.img_food)
         holder.tvRecipeName.text = recipe.name
         holder.tvTime.text = "${recipe.time} phút"
-        holder.tvIngredientEnough.text = recipe.ingredientEnough
-        holder.tvIngredientMiss.text = recipe.ingredientMiss
+        holder.tvIngredientEnough.text = "Có ${recipe.ingredientEnough} nguyên liệu"
+        holder.tvIngredientMiss.text = "Thiếu ${recipe.ingredientMiss}"
         holder.itemView.setOnClickListener {
             onItemClick(recipe.id)
         }

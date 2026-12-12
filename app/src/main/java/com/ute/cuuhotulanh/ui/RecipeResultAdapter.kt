@@ -34,11 +34,12 @@ class RecipeResultAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val recipe = recipes[position]
-        holder.image.setImageResource(recipe.image)
+        // TODO Glide: load recipe.imageUrl
+        holder.image.setImageResource(R.drawable.img_food)
         holder.name.text = recipe.name
         holder.time.text = "${recipe.time} phút"
-        holder.enough.text = recipe.ingredientEnough
-        holder.miss.text = recipe.ingredientMiss
+        holder.enough.text = "Có ${recipe.ingredientEnough} nguyên liệu"
+        holder.miss.text = "Thiếu ${recipe.ingredientMiss}"
 
         // Mặc định ẩn tim. Màn Yêu thích sẽ truyền showFavorite = true
         if (showFavorite) holder.cardFavorite.show() else holder.cardFavorite.gone()
