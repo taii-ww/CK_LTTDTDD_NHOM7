@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 
     id("com.google.devtools.ksp")
+}
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -11,6 +18,7 @@ android {
     }
 
     defaultConfig {
+        buildConfigField("String", "SPOONACULAR_KEY", "\"${localProps.getProperty("SPOONACULAR_KEY", "")}\"")
         applicationId = "com.ute.cuuhotulanh"
         minSdk = 24
         targetSdk = 37
@@ -33,10 +41,15 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
 dependencies {
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     val roomVersion = "2.8.5"
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
