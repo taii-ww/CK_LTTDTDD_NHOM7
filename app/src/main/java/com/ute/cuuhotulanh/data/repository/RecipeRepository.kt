@@ -1,5 +1,8 @@
 package com.ute.cuuhotulanh.data.repository
 
+import com.ute.cuuhotulanh.data.mapper.toRecipe
+import com.ute.cuuhotulanh.model.Recipe
+import java.util.Locale
 import com.ute.cuuhotulanh.data.remote.RetrofitClient
 import com.ute.cuuhotulanh.data.remote.SpoonacularApi
 import com.ute.cuuhotulanh.data.remote.dto.RecipeDto
@@ -8,12 +11,35 @@ import com.ute.cuuhotulanh.data.remote.safeApiCall
 /**
  * Nguồn dữ liệu món ăn từ Spoonacular.
  * Mọi hàm trả Result: thành công -> dữ liệu; thất bại -> RecipeError (Network / Quota / Other).
- * Bản hiện tại trả DTO; hàm findRecipes(): Result<List<Recipe>> nằm trong _SAU_KHOA
- * (thêm sau khi Khoa push model Recipe).
+ * findRecipes trả model và lưu kết quả theo nguyên liệu.
  */
 class RecipeRepository(
     private val api: SpoonacularApi = RetrofitClient.api
 ) {
+    companion object {
+        // Lưu kết quả trong process để tiết kiệm quota.
+        private val recipeCache = mutableMapOf<String, List<Recipe>>()
+    }
+
+    suspend fun findRecipes(
+        ingredients: List<String>,
+        forceRefresh: Boolean = false
+    ): Result<List<Recipe>> {
+        val normalized = ingredients.map { it.trim().lowercase(Locale.ROOT) }
+            .filter { it.isNotEmpty() }.distinct().sorted()
+        val key = normalized.joinToString(",")
+        if (key.isEmpty()) return Result.success(emptyList())
+        if (!forceRefresh) {
+            synchronized(recipeCache) { recipeCache[key] }?.let { return Result.success(it) }
+        }
+        return searchRecipeDtos(normalized).map { list -> list.map { it.toRecipe() } }
+            .onSuccess { recipes ->
+                synchronized(recipeCache) {
+                    if (recipes.isNotEmpty()) recipeCache[key] = recipes else recipeCache.remove(key)
+                }
+            }
+    }
+
     /** Tìm món theo danh sách nguyên liệu TIẾNG ANH (vd listOf("egg","tomato")). */
     suspend fun searchRecipeDtos(
         ingredients: List<String>,

@@ -136,3 +136,11 @@ Phân loại lỗi (`RecipeError`): `Network` (IOException), `Quota` (HTTP 402/4
 
 ### Test nhanh
 Xem `debug/SpoonacularSmokeTest.kt`: gọi với `egg, tomato` và in kết quả ra Logcat (tag `SpoonacularTest`).
+
+## Màn danh sách món
+
+Home truyền danh sách nguyên liệu qua Bundle → RecipeListViewModel dịch sang tiếng Anh → RecipeRepository → API complexSearch. Màn hình hiển thị bốn trạng thái: đang tải, có kết quả, rỗng và lỗi; nút Thử lại tải lại dữ liệu.
+
+Repository cache trong bộ nhớ process theo tên tiếng Anh đã trim, chuyển lowercase, bỏ trùng, sắp xếp và nối bằng dấu phẩy. Chỉ cache kết quả thành công không rỗng; Thử lại bỏ qua cache. Mỗi lần gọi API cho 10 món tốn khoảng 1.6 điểm theo phép đo; cache không tồn tại sau khi process kết thúc.
+
+Bộ lọc Nấu nhanh chỉ nhận thời gian từ 1 đến 15 phút; time = 0 nghĩa là không rõ thời gian.

@@ -2,105 +2,96 @@ package com.ute.cuuhotulanh.ui
 
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.button.MaterialButton
 import com.ute.cuuhotulanh.R
-import com.ute.cuuhotulanh.util.FakeData
+import com.ute.cuuhotulanh.databinding.FragmentRecipeListBinding
 import com.ute.cuuhotulanh.util.StateLayout
 import com.ute.cuuhotulanh.util.UiState
+import kotlinx.coroutines.launch
 
 class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
+    companion object {
+        const val ARG_INGREDIENTS = "ingredients"
+    }
 
+    private var _binding: FragmentRecipeListBinding? = null
+    private val binding get() = _binding!!
     private lateinit var stateLayout: StateLayout
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var tvResultCount: TextView
-    private lateinit var btnFewIngredients: MaterialButton
-    private lateinit var btnQuick: MaterialButton
+    private lateinit var viewModel: RecipeListViewModel
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        _binding = FragmentRecipeListBinding.bind(view)
+        viewModel = ViewModelProvider(this)[RecipeListViewModel::class.java]
+        val ingredients = arguments?.getStringArrayList(ARG_INGREDIENTS).orEmpty()
 
-        view.findViewById<View>(R.id.btnBack).setOnClickListener {
-            parentFragmentManager.popBackStack()
-        }
-
-        recyclerView = view.findViewById(R.id.rvRecipes)
-        tvResultCount = view.findViewById(R.id.tvResultCount)
-        btnFewIngredients = view.findViewById(R.id.chipFewIngredients)
-        btnQuick = view.findViewById(R.id.chipQuick)
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-
-        // Dòng "Với trứng, cà chua, thịt cá,..." theo nguyên liệu nhận từ Home
-        val ingredients = arguments?.getStringArrayList("ingredients").orEmpty()
-        view.findViewById<TextView>(R.id.tvIngredientsSummary).text = when {
+        binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
+        binding.rvRecipes.layoutManager = LinearLayoutManager(requireContext())
+        binding.tvIngredientsSummary.text = when {
             ingredients.isEmpty() -> "Với nguyên liệu trong tủ lạnh của bạn"
             ingredients.size <= 3 -> "Với " + ingredients.joinToString(", ")
             else -> "Với " + ingredients.take(3).joinToString(", ") + ",..."
         }
-
-        stateLayout = StateLayout(view, recyclerView) {
-            // TODO: gọi lại API khi bấm "Thử lại" (tạm giả lập tải lại)
-            stateLayout.render(UiState.LOADING)
-            view.postDelayed({ applyFilters() }, 800)
+        stateLayout = StateLayout(view, binding.rvRecipes) {
+            viewModel.load(ingredients, force = true)
         }
         stateLayout.setEmptyText(
             title = "Chưa tìm thấy món phù hợp",
             message = "Thử thêm nguyên liệu hoặc bỏ bớt bộ lọc nhé"
         )
+        binding.chipFewIngredients.addOnCheckedChangeListener { _, _ -> applyFilters() }
+        binding.chipQuick.addOnCheckedChangeListener { _, _ -> applyFilters() }
 
-        // Bấm nút lọc để bật/tắt, danh sách cập nhật ngay
-        btnFewIngredients.addOnCheckedChangeListener { _, _ -> applyFilters() }
-        btnQuick.addOnCheckedChangeListener { _, _ -> applyFilters() }
-
-        applyFilters()
-
-        // --- DEBUG: nhấn giữ tiêu đề để xem lần lượt các trạng thái. Xóa khi đã nối API thật ---
-        var debugIndex = UiState.CONTENT.ordinal
-        view.findViewById<View>(R.id.tvTitle).setOnLongClickListener {
-            debugIndex = (debugIndex + 1) % UiState.values().size
-            stateLayout.render(UiState.values()[debugIndex])
-            true
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { state ->
+                    when (state) {
+                        RecipeListState.Loading -> stateLayout.render(UiState.LOADING)
+                        RecipeListState.Empty -> {
+                            binding.tvResultCount.text = "Tìm thấy 0 món phù hợp"
+                            stateLayout.render(UiState.EMPTY)
+                        }
+                        is RecipeListState.Error -> {
+                            stateLayout.setErrorText("Không thể tải món ăn", state.message)
+                            stateLayout.render(UiState.ERROR)
+                        }
+                        is RecipeListState.Content -> applyFilters()
+                    }
+                }
+            }
         }
-        // --- HẾT DEBUG ---
+        viewModel.load(ingredients)
     }
 
-    /**
-     * Lọc theo dữ liệu giả:
-     * - "Nấu nhanh": chỉ giữ món có thời gian <= 15 phút
-     * - "Ít nguyên liệu nhất": sắp xếp món thiếu ít nguyên liệu lên trước
-     */
     private fun applyFilters() {
-        var recipes = FakeData.recipes()
+        if (viewModel.state.value !is RecipeListState.Content) return
+        var recipes = viewModel.recipes
+        if (binding.chipQuick.isChecked) recipes = recipes.filter { it.time in 1..15 }
+        if (binding.chipFewIngredients.isChecked) recipes = recipes.sortedBy { it.ingredientMiss }
 
-        if (btnQuick.isChecked) {
-            recipes = recipes.filter { it.time <= 15 }
-        }
-        if (btnFewIngredients.isChecked) {
-            recipes = recipes.sortedBy { it.ingredientMiss }
-        }
-
-        // showFavorite = true: thiết kế có tim đỏ trên mỗi thẻ ở màn này
-        recyclerView.adapter = RecipeResultAdapter(
-            recipes = recipes,
-            showFavorite = true
-        ) { recipeId ->
+        binding.rvRecipes.adapter = RecipeResultAdapter(recipes, showFavorite = true) { recipeId ->
             openRecipeDetail(recipeId)
         }
-
-        tvResultCount.text = "Tìm thấy ${recipes.size} món phù hợp"
+        binding.tvResultCount.text = "Tìm thấy ${recipes.size} món phù hợp"
         stateLayout.render(if (recipes.isEmpty()) UiState.EMPTY else UiState.CONTENT)
     }
 
     private fun openRecipeDetail(id: Int) {
         val fragment = RecipeDetailFragment()
         fragment.arguments = Bundle().apply { putInt("id", id) }
-
         parentFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .addToBackStack(null)
             .commit()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
