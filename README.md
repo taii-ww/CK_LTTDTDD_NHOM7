@@ -98,3 +98,41 @@ Giao diện sử dụng **XML Layout truyền thống**, không sử dụng Jetp
 > 📌 **Đề tài: Cứu Hộ Tủ Lạnh – Leftover Recipe Finder**
 >
 > Ứng dụng giúp người dùng biến những nguyên liệu còn lại trong tủ lạnh thành những gợi ý món ăn phù hợp.
+
+## Kết nối API Spoonacular
+
+### Lấy API key
+1. Đăng ký tài khoản (gói Free) tại https://spoonacular.com/food-api/console, lấy key ở tab **Profile**.
+2. Mở (hoặc tạo) file `local.properties` ở thư mục gốc dự án và thêm dòng:
+   ```
+   SPOONACULAR_KEY=key_của_bạn
+   ```
+3. Build lại dự án. Key được đọc qua `BuildConfig.SPOONACULAR_KEY`.
+4. **Không commit key.** `local.properties` đã nằm trong `.gitignore` (repo public).
+
+### Endpoint đã chọn
+**Dùng chính: `GET /recipes/complexSearch`** với `includeIngredients` + `fillIngredients=true` + `addRecipeInformation=true` (+ `sort=min-missing-ingredients`).
+- Một lần gọi cho đủ: số có/thiếu (`usedIngredientCount`, `missedIngredientCount`), danh sách used/missed, `readyInMinutes`, `servings`, các bước nấu.
+- Chi phí: ~1.6 điểm/lần gọi 10 món (đo thực tế, đã gồm fillIngredients + addRecipeInformation).
+
+**Dự phòng:** `findByIngredients` + `informationBulk` (chỉ dùng nếu test Logcat cho thấy complexSearch thiếu `readyInMinutes` hoặc số đếm). `findByIngredients` không trả thời gian nấu, nên cần thêm 1 lần gọi `informationBulk` → tốn quota hơn.
+
+> Đã xác nhận bằng test thật (12/12/2026, query egg, tomato): complexSearch trả đủ readyInMinutes, usedIngredientCount, missedIngredientCount, used/missed names; không cần findByIngredients + informationBulk.
+
+### Quota thực tế
+- Gói Free: 50 điểm/ngày (đo từ header: used 3.2 + left 46.8). Mỗi lần gọi complexSearch 10 món tốn 1.6 điểm (X-API-Quota-Request) → khoảng 31 lần gọi/ngày.
+- Hết quota → API trả HTTP **402**; gọi quá nhanh → **429**. App hiển thị lỗi "hết lượt tra cứu" (`RecipeError.Quota`).
+- Theo dõi bằng header `X-API-Quota-Used` / `X-API-Quota-Left` (xem trong Logcat khi build debug).
+
+### Cách dùng trong code
+| Thành phần | Mô tả |
+|---|---|
+| `RecipeRepository.searchRecipeDtos(ingredients: List<String>): Result<List<RecipeDto>>` | Tìm món theo nguyên liệu **tiếng Anh** |
+| `RecipeRepository.getRecipeDetailDto(id: Int): Result<RecipeDto>` | Chi tiết 1 món |
+| `RecipeRepository.findRecipes(...): Result<List<Recipe>>` | Trả `Recipe` đã map |
+| `Result<T>.foldResult(onSuccess, onError)` | Xử lý kết quả, `onError` nhận `RecipeError` |
+
+Phân loại lỗi (`RecipeError`): `Network` (IOException), `Quota` (HTTP 402/429), `Other` (còn lại).
+
+### Test nhanh
+Xem `debug/SpoonacularSmokeTest.kt`: gọi với `egg, tomato` và in kết quả ra Logcat (tag `SpoonacularTest`).

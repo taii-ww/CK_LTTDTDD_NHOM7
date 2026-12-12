@@ -79,7 +79,7 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
             recipes = recipes.filter { it.time <= 15 }
         }
         if (btnFewIngredients.isChecked) {
-            recipes = recipes.sortedBy { missingCount(it.ingredientMiss) }
+            recipes = recipes.sortedBy { it.ingredientMiss }
         }
 
         // showFavorite = true: thiết kế có tim đỏ trên mỗi thẻ ở màn này
@@ -93,10 +93,6 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
         tvResultCount.text = "Tìm thấy ${recipes.size} món phù hợp"
         stateLayout.render(if (recipes.isEmpty()) UiState.EMPTY else UiState.CONTENT)
     }
-
-    /** "Thiếu 2" -> 2 */
-    private fun missingCount(text: String): Int =
-        text.filter { it.isDigit() }.toIntOrNull() ?: 0
 
     private fun openRecipeDetail(id: Int) {
         val fragment = RecipeDetailFragment()

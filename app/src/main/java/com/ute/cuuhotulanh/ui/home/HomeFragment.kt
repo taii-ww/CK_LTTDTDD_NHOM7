@@ -25,34 +25,34 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             Recipe(
                 1,
                 "Trứng xào cà chua",
-                R.drawable.img_food,
+                null,
                 13,
-                "Có 3 nguyên liệu",
-                "Có 3 nguyên liệu"
+                3,
+                3
             ),
             Recipe(
                 2,
                 "Bún đậu mắm tôm",
-                R.drawable.img_food,
+                null,
                 13,
-                "Có 3 nguyên liệu",
-                "Có 3 nguyên liệu"
+                3,
+                3
             ),
             Recipe(
                 3,
                 "Bánh mì chảo",
-                R.drawable.img_food,
+                null,
                 13,
-                "Có 3 nguyên liệu",
-                "Có 3 nguyên liệu"
+                3,
+                3
             ),
             Recipe(
                 4,
                 "Bánh mì chảo",
-                R.drawable.img_food,
+                null,
                 13,
-                "Có 3 nguyên liệu",
-                "Có 3 nguyên liệu"
+                3,
+                3
             ),
         )
         val adapter = RecipeAdapter(listRecipe) { selectedId ->
