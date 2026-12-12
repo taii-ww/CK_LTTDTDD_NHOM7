@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.model.Recipe
 import com.ute.cuuhotulanh.util.gone
@@ -34,8 +35,12 @@ class RecipeResultAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val recipe = recipes[position]
-        // TODO Glide: load recipe.imageUrl
-        holder.image.setImageResource(R.drawable.img_food)
+        Glide.with(holder.image)
+            .load(recipe.imageUrl)
+            .placeholder(R.drawable.img_food)
+            .error(R.drawable.img_food)
+            .fallback(R.drawable.img_food)
+            .into(holder.image)
         holder.name.text = recipe.name
         holder.time.text = "${recipe.time} phút"
         holder.enough.text = "Có ${recipe.ingredientEnough} nguyên liệu"
