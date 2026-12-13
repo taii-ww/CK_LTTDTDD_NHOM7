@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:letterSpacing="0.04"
-        android:text="BỘ SƯU TẬP CỦA BẠN"
+        android:text="@string/favorite_favorites_text_1"
         android:textColor="@color/green_dark"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -24,7 +24,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="Món yêu thích"
+        android:text="@string/favorite_favorites_text_2"
         android:textColor="@color/gray_dark"
         android:textSize="28sp" />
 
@@ -73,7 +73,7 @@
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="12dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="Lưu lại hương vị chính"
+                android:text="@string/favorite_favorites_text_3"
                 android:textColor="@color/dark"
                 android:textSize="16sp"
                 app:layout_constraintEnd_toStartOf="@id/ivBannerHeart"
@@ -86,7 +86,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:layout_marginEnd="12dp"
-                android:text="Những món ngon luôn sẵn sàng khi bạn cần cảm hứng."
+                android:text="@string/favorite_favorites_text_4"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 app:layout_constraintEnd_toStartOf="@id/ivBannerHeart"
@@ -111,6 +111,7 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
         <include
+            android:id="@+id/favoritesState"
             layout="@layout/layout_state"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

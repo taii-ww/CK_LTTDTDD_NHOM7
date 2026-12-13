@@ -43,7 +43,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         }
         if (id < 0) {
             binding.cardFavorite.visibility = View.GONE
-            stateLayout.setErrorText("Không thể tải công thức", "Không tìm thấy món")
+            stateLayout.setErrorText(getString(R.string.detail_error), getString(R.string.detail_not_found))
             stateLayout.render(UiState.ERROR)
             return
         }
@@ -58,7 +58,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
                             }
                             is DetailState.Error -> {
                                 binding.cardFavorite.visibility = View.GONE
-                                stateLayout.setErrorText("Không thể tải công thức", state.message)
+                                stateLayout.setErrorText(getString(R.string.detail_error), state.message)
                                 stateLayout.render(UiState.ERROR)
                             }
                             is DetailState.Content -> {
@@ -90,13 +90,13 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         if (isFavorite) {
             binding.ivFavorite.setImageResource(R.drawable.ic_heart_red)
             binding.ivFavorite.clearColorFilter()
-            binding.cardFavorite.contentDescription = "Bỏ khỏi yêu thích"
+            binding.cardFavorite.contentDescription = getString(R.string.detail_remove_favorite)
         } else {
             binding.ivFavorite.setImageResource(R.drawable.ic_heart_outline)
             binding.ivFavorite.setColorFilter(
                 ContextCompat.getColor(requireContext(), R.color.gray_dark)
             )
-            binding.cardFavorite.contentDescription = "Thêm vào yêu thích"
+            binding.cardFavorite.contentDescription = getString(R.string.detail_add_favorite)
         }
     }
 
@@ -107,16 +107,16 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         Glide.with(binding.ivRecipeImage).load(detail.imageUrl)
             .placeholder(R.drawable.img_food).error(R.drawable.img_food)
             .fallback(R.drawable.img_food).into(binding.ivRecipeImage)
-        binding.tvInfoTime.text = if (detail.time == 0) "Chưa rõ" else "${detail.time} phút"
-        binding.tvInfoServings.text = if (detail.servings == 0) "—" else "${detail.servings} người"
+        binding.tvInfoTime.text = if (detail.time == 0) getString(R.string.detail_unknown) else getString(R.string.detail_time, detail.time)
+        binding.tvInfoServings.text = if (detail.servings == 0) "—" else getString(R.string.detail_servings, detail.servings)
         binding.tvDescription.text = detail.description
         binding.tvDescription.visibility = if (detail.description.isEmpty()) View.GONE else View.VISIBLE
         bindIngredients(binding.layoutHaveIngredients, detail.haveIngredients, false,
-            "Bạn chưa có nguyên liệu nào của món này")
+            getString(R.string.detail_no_owned))
         bindIngredients(binding.layoutMissingIngredients, detail.missingIngredients, true,
-            "Bạn đã có đủ nguyên liệu")
+            getString(R.string.detail_all_owned))
         binding.layoutSteps.removeAllViews()
-        val steps = detail.steps.ifEmpty { listOf("Chưa có hướng dẫn cho món này") }
+        val steps = detail.steps.ifEmpty { listOf(getString(R.string.detail_no_steps)) }
         steps.forEachIndexed { index, text ->
             val item = ItemDetailStepBinding.inflate(layoutInflater, binding.layoutSteps, false)
             item.tvStepNumber.text = "${index + 1}"

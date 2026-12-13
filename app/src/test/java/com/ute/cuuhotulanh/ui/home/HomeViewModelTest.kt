@@ -277,7 +277,12 @@ class HomeViewModelTest {
         assertTrue("Không tìm thấy fragment_home.xml", homeLayoutFile != null)
         val homeXml = homeLayoutFile!!.readText(Charsets.UTF_8)
         assertTrue(homeXml.contains("android:id=\"@+id/addIngredientsToFridge\""))
-        assertTrue(homeXml.contains("+ Thêm nguyên liệu vào tủ"))
+        assertTrue(homeXml.contains("@string/home_home_text_4"))
+        val stringsFile = listOf(
+            File("src/main/res/values/strings.xml"),
+            File("app/src/main/res/values/strings.xml")
+        ).first { it.exists() }
+        assertTrue(stringsFile.readText(Charsets.UTF_8).contains(">+ Thêm nguyên liệu vào tủ</string>"))
 
         val itemRecipeFile = listOf(
             File("src/main/res/layout/item_recipe.xml"),

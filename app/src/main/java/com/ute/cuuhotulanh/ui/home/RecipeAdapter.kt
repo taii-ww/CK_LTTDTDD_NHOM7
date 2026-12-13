@@ -31,9 +31,10 @@ class RecipeAdapter(
                 .into(binding.imageRecipe)
 
             binding.tvRecipeName.text = recipe.name
-            binding.tvTime.text = if (recipe.time > 0) "${recipe.time} phút" else "Chưa rõ"
-            binding.tvIngredientStatusEnough.text = "Có ${recipe.ingredientEnough} nguyên liệu"
-            binding.tvIngredientStatusMiss.text = "Thiếu ${recipe.ingredientMiss}"
+            val context = binding.root.context
+            binding.tvTime.text = if (recipe.time > 0) context.getString(R.string.list_recipe_time, recipe.time) else context.getString(R.string.detail_unknown)
+            binding.tvIngredientStatusEnough.text = context.getString(R.string.list_recipe_enough, recipe.ingredientEnough)
+            binding.tvIngredientStatusMiss.text = context.getString(R.string.list_recipe_missing, recipe.ingredientMiss)
             binding.root.setOnClickListener {
                 onItemClick(recipe.id)
             }

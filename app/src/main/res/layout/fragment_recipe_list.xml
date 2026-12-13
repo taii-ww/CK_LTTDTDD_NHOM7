@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:text="Gợi ý tìm món ăn"
+            android:text="@string/list_recipe_list_text_1"
             android:textColor="@color/dark"
             android:textSize="18sp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -85,7 +85,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Tìm thấy 18 món phù hợp"
+                    android:text="@string/list_recipe_list_text_2"
                     android:textColor="@color/dark"
                     android:textSize="16sp" />
 
@@ -94,7 +94,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Với trứng, cà chua, thịt cá,..."
+                    android:text="@string/list_recipe_list_text_3"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -118,7 +118,7 @@
             android:insetBottom="0dp"
             android:maxLines="1"
             android:padding="0dp"
-            android:text="Ít nguyên liệu nhất"
+            android:text="@string/list_recipe_list_text_4"
             android:textAllCaps="false"
             android:textColor="@color/chip_filter_text"
             android:textSize="12sp"
@@ -138,7 +138,7 @@
             android:insetBottom="0dp"
             android:maxLines="1"
             android:padding="0dp"
-            android:text="Nấu nhanh"
+            android:text="@string/list_recipe_list_text_5"
             android:textAllCaps="false"
             android:textColor="@color/chip_filter_text"
             android:textSize="12sp"

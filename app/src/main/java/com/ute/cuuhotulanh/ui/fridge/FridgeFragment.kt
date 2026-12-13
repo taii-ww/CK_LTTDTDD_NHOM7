@@ -102,8 +102,8 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
         val totalCount = entities.size
         val useSoonCount = entities.count { isExpiringSoon(it.expiryDate, today) }
 
-        binding.tvTotalIngredients.text = "$totalCount nguyên liệu"
-        binding.tvUseSoon.text = "$useSoonCount món nên dùng sớm"
+        binding.tvTotalIngredients.text = getString(R.string.fridge_total, totalCount)
+        binding.tvUseSoon.text = getString(R.string.fridge_use_soon, useSoonCount)
 
         val filtered = if (selectedCategory == null) {
             entities
@@ -118,15 +118,15 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
         when {
             entities.isEmpty() -> {
                 stateLayout?.setEmptyText(
-                    "Tủ lạnh đang trống",
-                    "Hãy bấm \"Thêm nguyên liệu\" để lưu thực phẩm vào tủ lạnh"
+                    getString(R.string.fridge_empty_title),
+                    getString(R.string.fridge_empty_message)
                 )
                 stateLayout?.render(UiState.EMPTY)
             }
             uiList.isEmpty() -> {
                 stateLayout?.setEmptyText(
-                    "Không có nguyên liệu trong danh mục này",
-                    "Thử chọn danh mục khác hoặc thêm nguyên liệu mới"
+                    getString(R.string.fridge_category_empty_title),
+                    getString(R.string.fridge_category_empty_message)
                 )
                 stateLayout?.render(UiState.EMPTY)
             }

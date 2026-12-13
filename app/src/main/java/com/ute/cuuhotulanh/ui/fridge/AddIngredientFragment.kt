@@ -84,8 +84,8 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
         updateCategorySelection(categoryButtons)
 
         if (isEditMode) {
-            binding.tvTitle.text = "Chỉnh sửa nguyên liệu"
-            binding.btnSaveIngredient.text = "Cập nhật nguyên liệu"
+            binding.tvTitle.text = getString(R.string.fridge_edit_title)
+            binding.btnSaveIngredient.text = getString(R.string.fridge_update_button)
             binding.btnDeleteIngredient.visibility = View.VISIBLE
             isLoadingExisting = true
             binding.btnSaveIngredient.isEnabled = false
@@ -97,7 +97,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                 if (item == null) {
                     Toast.makeText(
                         requireContext(),
-                        "Không tìm thấy nguyên liệu cần chỉnh sửa",
+                        getString(R.string.fridge_edit_not_found),
                         Toast.LENGTH_SHORT
                     ).show()
                     parentFragmentManager.popBackStack()
@@ -148,9 +148,9 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                             if (!isAdded || _binding?.root !== view) return@deleteIngredientById
                             isDeleting = false
                             val msg = if (!deletedName.isNullOrBlank()) {
-                                "Đã xóa: $deletedName"
+                                getString(R.string.fridge_deleted_name, deletedName)
                             } else {
-                                "Đã xóa nguyên liệu"
+                                getString(R.string.fridge_deleted)
                             }
                             Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
                             parentFragmentManager.popBackStack()
@@ -190,8 +190,8 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             )
             val parsedUnit = IngredientUnit.fromDisplayName(unit)
             val unitError = when {
-                unit.isBlank() -> "Vui lòng chọn đơn vị"
-                parsedUnit == null -> "Đơn vị không hợp lệ. Vui lòng chọn từ danh sách"
+                unit.isBlank() -> getString(R.string.fridge_choose_unit)
+                parsedUnit == null -> getString(R.string.fridge_invalid_unit)
                 else -> null
             }
 
@@ -240,7 +240,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(
                                 requireContext(),
-                                "Đã thêm nguyên liệu: $name ($validCategory)",
+                                getString(R.string.fridge_added_name, name, validCategory),
                                 Toast.LENGTH_SHORT
                             ).show()
                             parentFragmentManager.popBackStack()
@@ -272,7 +272,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                         onSuccess = {
                             if (!isAdded || _binding?.root !== view) return@updateIngredient
                             binding.btnSaveIngredient.isEnabled = true
-                            Toast.makeText(requireContext(), "Đã cập nhật: $name", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(requireContext(), getString(R.string.fridge_updated_name, name), Toast.LENGTH_SHORT).show()
                             binding.btnDeleteIngredient.visibility = View.GONE
                             parentFragmentManager.popBackStack()
                         },
@@ -292,7 +292,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             val rawInput = binding.etQuickInput.text?.toString().orEmpty()
             val parsed = IngredientParser.parse(rawInput)
             if (parsed == null) {
-                binding.tilQuickInput.error = "Chưa hiểu định dạng. VD: 3 quả trứng, 350g thịt gà"
+                binding.tilQuickInput.error = getString(R.string.fridge_quick_invalid)
             } else {
                 binding.tilQuickInput.error = null
                 binding.etIngredientName.setText(parsed.name)

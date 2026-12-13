@@ -9,7 +9,7 @@
         android:id="@+id/btnBack"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Quay lại" />
+        android:text="@string/camera_camera_scan_text_1" />
 
     <androidx.camera.view.PreviewView
         android:id="@+id/previewView"
@@ -20,14 +20,14 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Ảnh được gửi tới Google Gemini để nhận diện"
+        android:text="@string/camera_camera_scan_text_2"
         android:textSize="12sp" />
 
     <TextView
         android:id="@+id/tvFallback"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Chế độ cơ bản (không dùng được AI), độ chính xác thấp"
+        android:text="@string/camera_camera_scan_text_3"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -53,19 +53,19 @@
         android:id="@+id/btnCapture"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Chụp" />
+        android:text="@string/camera_camera_scan_text_4" />
 
     <Button
         android:id="@+id/btnAdd"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Thêm vào tìm món"
+        android:text="@string/camera_camera_scan_text_5"
         android:visibility="gone" />
 
     <Button
         android:id="@+id/btnAddToFridge"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Thêm vào tủ lạnh"
+        android:text="@string/camera_camera_scan_text_6"
         android:visibility="gone" />
 </LinearLayout>

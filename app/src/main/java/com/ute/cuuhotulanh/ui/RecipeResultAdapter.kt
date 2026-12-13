@@ -60,9 +60,10 @@ class RecipeResultAdapter(
             .fallback(R.drawable.img_food)
             .into(holder.image)
         holder.name.text = recipe.name
-        holder.time.text = "${recipe.time} phút"
-        holder.enough.text = "Có ${recipe.ingredientEnough} nguyên liệu"
-        holder.miss.text = "Thiếu ${recipe.ingredientMiss}"
+        val context = holder.itemView.context
+        holder.time.text = context.getString(R.string.list_recipe_time, recipe.time)
+        holder.enough.text = context.getString(R.string.list_recipe_enough, recipe.ingredientEnough)
+        holder.miss.text = context.getString(R.string.list_recipe_missing, recipe.ingredientMiss)
 
         if (showFavorite) {
             holder.cardFavorite.show()
@@ -70,13 +71,13 @@ class RecipeResultAdapter(
             if (isFav) {
                 holder.ivFavorite.setImageResource(R.drawable.ic_heart_red)
                 holder.ivFavorite.clearColorFilter()
-                holder.cardFavorite.contentDescription = "Bỏ ${recipe.name} khỏi yêu thích"
+                holder.cardFavorite.contentDescription = context.getString(R.string.list_remove_favorite, recipe.name)
             } else {
                 holder.ivFavorite.setImageResource(R.drawable.ic_heart_outline)
                 holder.ivFavorite.setColorFilter(
                     ContextCompat.getColor(holder.itemView.context, R.color.gray_dark)
                 )
-                holder.cardFavorite.contentDescription = "Thêm ${recipe.name} vào yêu thích"
+                holder.cardFavorite.contentDescription = context.getString(R.string.list_add_favorite, recipe.name)
             }
             holder.cardFavorite.setOnClickListener { onFavoriteClick(recipe) }
         } else {

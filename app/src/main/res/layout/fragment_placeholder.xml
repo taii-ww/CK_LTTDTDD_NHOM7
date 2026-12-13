@@ -6,6 +6,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="Đang xây dựng..."
+        android:text="@string/placeholder_placeholder_text_1"
         android:textColor="@color/text_secondary"/>
 </FrameLayout>

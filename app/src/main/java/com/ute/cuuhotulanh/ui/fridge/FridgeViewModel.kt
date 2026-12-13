@@ -1,6 +1,7 @@
 package com.ute.cuuhotulanh.ui.fridge
 
 import android.app.Application
+import com.ute.cuuhotulanh.R
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ute.cuuhotulanh.data.local.AppDatabase
@@ -69,7 +70,7 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 onSuccess(count)
             } catch (e: Exception) {
-                onError("Không thể lưu nguyên liệu vào tủ lạnh")
+                onError(getApplication<Application>().getString(R.string.fridge_quick_save_error))
             }
         }
     }
@@ -80,7 +81,7 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
                 val updatedRows = repository.updateIngredient(ingredient)
                 if (updatedRows <= 0) {
                     withContext(Dispatchers.Main) {
-                        onError("Không thể cập nhật: nguyên liệu không còn tồn tại")
+                        onError(getApplication<Application>().getString(R.string.fridge_update_missing))
                     }
                     return@launch
                 }
@@ -89,7 +90,7 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onError(e.message ?: "Không thể lưu cập nhật nguyên liệu")
+                    onError(e.message ?: getApplication<Application>().getString(R.string.fridge_update_error))
                 }
             }
         }
@@ -123,12 +124,12 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 } else {
                     withContext(Dispatchers.Main) {
-                        onError("Không thể xóa: nguyên liệu không còn tồn tại")
+                        onError(getApplication<Application>().getString(R.string.fridge_delete_missing))
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onError(e.message ?: "Không thể xóa nguyên liệu")
+                    onError(e.message ?: getApplication<Application>().getString(R.string.fridge_delete_error))
                 }
             }
         }
@@ -139,7 +140,7 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
                 val result = repository.addIngredient(ingredient)
                 if (result <= 0L) {
                     withContext(Dispatchers.Main) {
-                        onError("Không thể lưu nguyên liệu")
+                        onError(getApplication<Application>().getString(R.string.fridge_save_error))
                     }
                     return@launch
                 }
@@ -148,7 +149,7 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onError(e.message ?: "Không thể lưu nguyên liệu")
+                    onError(e.message ?: getApplication<Application>().getString(R.string.fridge_save_error))
                 }
             }
         }
