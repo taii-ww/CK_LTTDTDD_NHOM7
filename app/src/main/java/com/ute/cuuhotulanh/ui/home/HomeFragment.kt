@@ -8,7 +8,9 @@ import android.widget.ArrayAdapter
 import android.widget.Filter
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
 import com.ute.cuuhotulanh.R
@@ -17,7 +19,6 @@ import com.ute.cuuhotulanh.ui.RecipeDetailFragment
 import com.ute.cuuhotulanh.ui.RecipeListFragment
 import com.ute.cuuhotulanh.ui.fridge.AddIngredientFragment
 import com.ute.cuuhotulanh.ui.fridge.FridgeViewModel
-import com.ute.cuuhotulanh.util.FakeData
 import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.IngredientTranslator
 import com.ute.cuuhotulanh.util.toast
@@ -51,8 +52,34 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             navigateToRecipeDetail(selectedId)
         }
         binding.rvSuggestions.adapter = recipeAdapter
-        // Giữ dữ liệu giả cho phần "Gợi ý hôm nay" tới khi T4 nối dữ liệu thật
-        recipeAdapter.submitList(FakeData.recipes())
+        binding.tvSeeAllSuggestions.setOnClickListener {
+            navigateToRecipeList(homeViewModel.suggestionNamesVi)
+        }
+        binding.btnRetrySuggestions.setOnClickListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                homeViewModel.loadSuggestions(fridgeViewModel.allIngredients.first(), force = true)
+            }
+        }
+        homeViewModel.suggestions.observe(viewLifecycleOwner) { state ->
+            binding.progressSuggestions.visibility = if (state is HomeSuggestionState.Loading || state is HomeSuggestionState.Idle) View.VISIBLE else View.GONE
+            binding.rvSuggestions.visibility = if (state is HomeSuggestionState.Content) View.VISIBLE else View.GONE
+            binding.tvSeeAllSuggestions.visibility = if (homeViewModel.suggestionNamesVi.isNotEmpty()) View.VISIBLE else View.GONE
+            binding.btnRetrySuggestions.visibility = if (state is HomeSuggestionState.Error) View.VISIBLE else View.GONE
+            val message = when (state) {
+                HomeSuggestionState.Guide -> "Hãy thêm nguyên liệu vào tủ để nhận gợi ý món ăn"
+                HomeSuggestionState.Empty -> "Chưa tìm thấy món ăn phù hợp"
+                is HomeSuggestionState.Error -> state.message
+                else -> null
+            }
+            binding.tvSuggestionState.visibility = if (message == null) View.GONE else View.VISIBLE
+            binding.tvSuggestionState.text = message
+            if (state is HomeSuggestionState.Content) recipeAdapter.submitList(state.recipes)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                fridgeViewModel.allIngredients.collect { homeViewModel.loadSuggestions(it) }
+            }
+        }
     }
 
     private fun setupIngredientInput() {

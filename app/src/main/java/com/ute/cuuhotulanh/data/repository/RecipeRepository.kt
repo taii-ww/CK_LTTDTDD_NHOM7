@@ -18,23 +18,25 @@ class RecipeRepository(
 ) {
     companion object {
         // Lưu kết quả trong process để tiết kiệm quota.
-        private val recipeCache = mutableMapOf<String, List<Recipe>>()
+        private val recipeCache = mutableMapOf<Pair<List<String>, Int>, List<Recipe>>()
         // Tiết kiệm quota Free 50 điểm/ngày.
         private val detailCache = mutableMapOf<Int, RecipeDto>()
     }
 
     suspend fun findRecipes(
         ingredients: List<String>,
-        forceRefresh: Boolean = false
+        forceRefresh: Boolean = false,
+        number: Int = 10
     ): Result<List<Recipe>> {
         val normalized = ingredients.map { it.trim().lowercase(Locale.ROOT) }
             .filter { it.isNotEmpty() }.distinct().sorted()
-        val key = normalized.joinToString(",")
-        if (key.isEmpty()) return Result.success(emptyList())
+        require(number > 0)
+        val key = normalized to number
+        if (normalized.isEmpty()) return Result.success(emptyList())
         if (!forceRefresh) {
             synchronized(recipeCache) { recipeCache[key] }?.let { return Result.success(it) }
         }
-        return searchRecipeDtos(normalized).map { list -> list.map { it.toRecipe() } }
+        return searchRecipeDtos(normalized, number).map { list -> list.map { it.toRecipe() } }
             .onSuccess { recipes ->
                 synchronized(recipeCache) {
                     if (recipes.isNotEmpty()) recipeCache[key] = recipes else recipeCache.remove(key)
