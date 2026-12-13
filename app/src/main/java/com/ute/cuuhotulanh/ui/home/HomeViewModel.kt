@@ -3,6 +3,15 @@ package com.ute.cuuhotulanh.ui.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ute.cuuhotulanh.data.local.IngredientEntity
+import com.ute.cuuhotulanh.data.repository.RecipeRepository
+import com.ute.cuuhotulanh.model.Recipe
+import com.ute.cuuhotulanh.util.pickSuggestionIngredients
+import com.ute.cuuhotulanh.util.asRecipeError
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import com.ute.cuuhotulanh.util.IngredientTranslator
 import com.ute.cuuhotulanh.util.Validators
 
@@ -29,7 +38,57 @@ sealed class HomeSearchAction {
  * ViewModel của màn hình Trang chủ.
  * Giữ danh sách chip nguyên liệu qua thao tác Back và xoay màn hình bằng LiveData (BR-22b, TC-F18-05, TC-F18-06).
  */
+sealed class HomeSuggestionState {
+    data object Idle : HomeSuggestionState()
+    data object Loading : HomeSuggestionState()
+    data object Guide : HomeSuggestionState()
+    data object Empty : HomeSuggestionState()
+    data class Content(val recipes: List<Recipe>) : HomeSuggestionState()
+    data class Error(val message: String) : HomeSuggestionState()
+}
+
 class HomeViewModel : ViewModel() {
+
+    private val repository by lazy { RecipeRepository() }
+    private val _suggestions = MutableLiveData<HomeSuggestionState>(HomeSuggestionState.Idle)
+    val suggestions: LiveData<HomeSuggestionState> = _suggestions
+    private var suggestionJob: Job? = null
+    private var suggestionKey: List<String>? = null
+
+    var suggestionNamesVi: List<String> = emptyList()
+        private set
+
+    fun loadSuggestions(ingredients: List<IngredientEntity>, force: Boolean = false) {
+        val selected = pickSuggestionIngredients(ingredients)
+        suggestionNamesVi = selected.map { it.NameVi }
+        val names = selected.map { it.apiName.trim() }
+        val key = names.map { it.lowercase(java.util.Locale.ROOT) }.sorted() + if (ingredients.isEmpty()) listOf("<empty-fridge>") else emptyList()
+        if (!force && key == suggestionKey) return
+        suggestionKey = key
+        suggestionJob?.cancel()
+        if (names.isEmpty()) {
+            _suggestions.value = if (ingredients.isEmpty()) HomeSuggestionState.Guide else HomeSuggestionState.Empty
+            return
+        }
+        _suggestions.value = HomeSuggestionState.Loading
+        suggestionJob = viewModelScope.launch {
+            try {
+                repository.findRecipes(names, forceRefresh = force, number = 4).fold(
+                    onSuccess = { recipes ->
+                        _suggestions.value = if (recipes.isEmpty()) HomeSuggestionState.Empty
+                        else HomeSuggestionState.Content(recipes)
+                    },
+                    onFailure = { error ->
+                        _suggestions.value = HomeSuggestionState.Error(error.asRecipeError().message.orEmpty())
+                    }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _suggestions.value = HomeSuggestionState.Error(e.message.orEmpty())
+            }
+        }
+    }
 
     private val _chips = MutableLiveData<List<String>>(emptyList())
     val chips: LiveData<List<String>> = _chips

@@ -137,11 +137,21 @@ Phân loại lỗi (`RecipeError`): `Network` (IOException), `Quota` (HTTP 402/4
 ### Test nhanh
 Xem `debug/SpoonacularSmokeTest.kt`: gọi với `egg, tomato` và in kết quả ra Logcat (tag `SpoonacularTest`).
 
+## Build và kiến trúc
+
+Mở dự án bằng Android Studio, cấu hình key như trên, đồng bộ Gradle rồi chạy app trên thiết bị hoặc máy ảo. Có thể build bằng `./gradlew assembleDebug` (Windows: `gradlew.bat assembleDebug`) và chạy unit test bằng `./gradlew testDebugUnitTest`.
+
+Luồng dữ liệu: Fragment → ViewModel → Repository → Room/API. Mã nguồn gồm `data/remote` (Retrofit, DTO), `data/repository`, `data/mapper`, `data/local` (Room), `ui`, `util` và `model`.
+
+### Đo quota gợi ý hôm nay
+
+Trong bản debug, lọc Logcat theo `tag:OkHttp`, tìm các header `x-api-quota-request`, `x-api-quota-used` và `x-api-quota-left`. Chi phí một lần gọi với `number=4`: **___ điểm/lần** (đo trên thiết bị). Cache và việc giữ trạng thái ViewModel giúp tránh gọi lại khi nguyên liệu không đổi; cache mất khi process kết thúc.
+
 ## Màn danh sách món
 
 Home truyền danh sách nguyên liệu qua Bundle → RecipeListViewModel dịch sang tiếng Anh → RecipeRepository → API complexSearch. Màn hình hiển thị bốn trạng thái: đang tải, có kết quả, rỗng và lỗi; nút Thử lại tải lại dữ liệu.
 
-Repository cache trong bộ nhớ process theo tên tiếng Anh đã trim, chuyển lowercase, bỏ trùng, sắp xếp và nối bằng dấu phẩy. Chỉ cache kết quả thành công không rỗng; Thử lại bỏ qua cache. Mỗi lần gọi API cho 10 món tốn khoảng 1.6 điểm theo phép đo; cache không tồn tại sau khi process kết thúc.
+Repository cache trong bộ nhớ process theo tên tiếng Anh đã trim, chuyển lowercase, bỏ trùng, sắp xếp và số lượng kết quả. Chỉ cache kết quả thành công không rỗng; Thử lại bỏ qua cache. Mỗi lần gọi API cho 10 món tốn khoảng 1.6 điểm theo phép đo; cache không tồn tại sau khi process kết thúc.
 
 Bộ lọc Nấu nhanh chỉ nhận thời gian từ 1 đến 15 phút; time = 0 nghĩa là không rõ thời gian.
 
