@@ -17,6 +17,7 @@ import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.databinding.FragmentHomeBinding
 import com.ute.cuuhotulanh.ui.RecipeDetailFragment
 import com.ute.cuuhotulanh.ui.RecipeListFragment
+import com.ute.cuuhotulanh.ui.camera.CameraScanFragment
 import com.ute.cuuhotulanh.ui.fridge.AddIngredientFragment
 import com.ute.cuuhotulanh.ui.fridge.FridgeViewModel
 import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
@@ -45,6 +46,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         setupIngredientInput()
         observeChips()
         setupActions()
+        parentFragmentManager.setFragmentResultListener("scan_result", viewLifecycleOwner) { _, result ->
+            val translator = IngredientDictionaryProvider.get(requireContext())
+            val count = result.getStringArrayList("names").orEmpty().count { name ->
+                when (homeViewModel.addChip(name, translator)) {
+                    is AddChipResult.Added, is AddChipResult.AddedWithWarning -> true
+                    else -> false
+                }
+            }
+            requireContext().toast("Đã thêm $count nguyên liệu")
+        }
     }
 
     private fun setupSuggestions() {
@@ -175,6 +186,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun setupActions() {
+        binding.btnScan.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, CameraScanFragment())
+                .addToBackStack(null)
+                .commit()
+        }
         binding.addIngredientsToFridge.setOnClickListener {
             navigateToAddIngredient()
         }
