@@ -2,6 +2,7 @@ package com.ute.cuuhotulanh.ui
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -23,15 +24,28 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
     private val binding get() = _binding!!
     private lateinit var stateLayout: StateLayout
     private lateinit var viewModel: RecipeListViewModel
+    private lateinit var favoriteViewModel: FavoriteViewModel
+    private lateinit var adapter: RecipeResultAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentRecipeListBinding.bind(view)
         viewModel = ViewModelProvider(this)[RecipeListViewModel::class.java]
+        favoriteViewModel = ViewModelProvider(requireActivity())[FavoriteViewModel::class.java]
         val ingredients = arguments?.getStringArrayList(ARG_INGREDIENTS).orEmpty()
 
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
+        adapter = RecipeResultAdapter(
+            favoriteIds = favoriteViewModel.favoriteIds.value,
+            onFavoriteClick = { recipe ->
+                favoriteViewModel.toggleFavorite(recipe)
+            },
+            onItemClick = { recipeId ->
+                openRecipeDetail(recipeId)
+            }
+        )
         binding.rvRecipes.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvRecipes.adapter = adapter
         binding.tvIngredientsSummary.text = when {
             ingredients.isEmpty() -> "Với nguyên liệu trong tủ lạnh của bạn"
             ingredients.size <= 3 -> "Với " + ingredients.joinToString(", ")
@@ -49,18 +63,30 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { state ->
-                    when (state) {
-                        RecipeListState.Loading -> stateLayout.render(UiState.LOADING)
-                        RecipeListState.Empty -> {
-                            binding.tvResultCount.text = "Tìm thấy 0 món phù hợp"
-                            stateLayout.render(UiState.EMPTY)
+                launch {
+                    viewModel.state.collect { state ->
+                        when (state) {
+                            RecipeListState.Loading -> stateLayout.render(UiState.LOADING)
+                            RecipeListState.Empty -> {
+                                binding.tvResultCount.text = "Tìm thấy 0 món phù hợp"
+                                stateLayout.render(UiState.EMPTY)
+                            }
+                            is RecipeListState.Error -> {
+                                stateLayout.setErrorText("Không thể tải món ăn", state.message)
+                                stateLayout.render(UiState.ERROR)
+                            }
+                            is RecipeListState.Content -> applyFilters()
                         }
-                        is RecipeListState.Error -> {
-                            stateLayout.setErrorText("Không thể tải món ăn", state.message)
-                            stateLayout.render(UiState.ERROR)
-                        }
-                        is RecipeListState.Content -> applyFilters()
+                    }
+                }
+                launch {
+                    favoriteViewModel.favoriteIds.collect { ids ->
+                        adapter.updateFavoriteIds(ids)
+                    }
+                }
+                launch {
+                    favoriteViewModel.errorMessage.collect { message ->
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -74,9 +100,7 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
         if (binding.chipQuick.isChecked) recipes = recipes.filter { it.time in 1..15 }
         if (binding.chipFewIngredients.isChecked) recipes = recipes.sortedBy { it.ingredientMiss }
 
-        binding.rvRecipes.adapter = RecipeResultAdapter(recipes, showFavorite = true) { recipeId ->
-            openRecipeDetail(recipeId)
-        }
+        adapter.submitRecipes(recipes)
         binding.tvResultCount.text = "Tìm thấy ${recipes.size} món phù hợp"
         stateLayout.render(if (recipes.isEmpty()) UiState.EMPTY else UiState.CONTENT)
     }

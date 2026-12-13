@@ -2,52 +2,85 @@ package com.ute.cuuhotulanh.ui
 
 import android.os.Bundle
 import android.view.View
+import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.ute.cuuhotulanh.R
-import com.ute.cuuhotulanh.util.FakeData
+import com.ute.cuuhotulanh.data.mapper.toRecipe
 import com.ute.cuuhotulanh.util.StateLayout
 import com.ute.cuuhotulanh.util.UiState
+import kotlinx.coroutines.launch
 
 class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
 
     private lateinit var stateLayout: StateLayout
+    private lateinit var adapter: RecipeResultAdapter
+    private lateinit var favoriteViewModel: FavoriteViewModel
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        favoriteViewModel = ViewModelProvider(requireActivity())[FavoriteViewModel::class.java]
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
+        view.findViewById<TextView>(R.id.tvLoading)?.text = "Đang tải danh sách yêu thích..."
 
-        // Tạm lấy 3 món từ FakeData cho giống thiết kế, sau này thay bằng danh sách yêu thích thật.
-        // showFavorite = true: hiện tim đỏ trên mỗi thẻ.
-        recyclerView.adapter = RecipeResultAdapter(
-            recipes = FakeData.recipes().take(3),
-            showFavorite = true
-        ) { recipeId ->
-            openRecipeDetail(recipeId)
-        }
+        adapter = RecipeResultAdapter(
+            onFavoriteClick = { recipe ->
+                favoriteViewModel.removeFavorite(recipe.id)
+            },
+            onItemClick = { recipeId ->
+                openRecipeDetail(recipeId)
+            }
+        )
+        recyclerView.adapter = adapter
 
         stateLayout = StateLayout(view, recyclerView) {
-            // TODO: tải lại danh sách yêu thích
-            stateLayout.render(UiState.LOADING)
+            favoriteViewModel.retryFavorites()
         }
         stateLayout.setEmptyText(
             title = "Chưa có món yêu thích",
             message = "Bấm vào biểu tượng trái tim ở món ăn để lưu lại tại đây"
         )
 
-        // Hiện danh sách bình thường. Để xem từng trạng thái, đổi CONTENT thành
-        // LOADING / EMPTY / ERROR (hoặc nhấn giữ tiêu đề để chuyển lần lượt).
-        stateLayout.render(UiState.CONTENT)
-
-        // --- DEBUG: xóa khối này khi đã nối dữ liệu thật ---
-        var debugIndex = UiState.CONTENT.ordinal
-        view.findViewById<View>(R.id.tvTitle).setOnLongClickListener {
-            debugIndex = (debugIndex + 1) % UiState.values().size
-            stateLayout.render(UiState.values()[debugIndex])
-            true
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    favoriteViewModel.favoritesUiState.collect { uiState ->
+                        when (uiState) {
+                            FavoritesUiState.Loading -> stateLayout.render(UiState.LOADING)
+                            FavoritesUiState.Empty -> {
+                                adapter.submitRecipes(emptyList())
+                                adapter.updateFavoriteIds(emptySet())
+                                stateLayout.render(UiState.EMPTY)
+                            }
+                            is FavoritesUiState.Error -> {
+                                stateLayout.setErrorText(
+                                    "Không thể tải danh sách yêu thích",
+                                    uiState.message
+                                )
+                                stateLayout.render(UiState.ERROR)
+                            }
+                            is FavoritesUiState.Content -> {
+                                val recipes = uiState.favorites.map { it.toRecipe() }
+                                adapter.submitRecipes(recipes)
+                                adapter.updateFavoriteIds(recipes.map { it.id }.toSet())
+                                stateLayout.render(UiState.CONTENT)
+                            }
+                        }
+                    }
+                }
+                launch {
+                    favoriteViewModel.errorMessage.collect { message ->
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
         }
-        // --- HẾT DEBUG ---
     }
 
     private fun openRecipeDetail(id: Int) {
