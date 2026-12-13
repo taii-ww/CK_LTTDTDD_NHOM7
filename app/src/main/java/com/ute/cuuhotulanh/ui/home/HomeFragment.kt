@@ -6,74 +6,58 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.Filter
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.databinding.FragmentHomeBinding
-import com.ute.cuuhotulanh.model.Recipe
 import com.ute.cuuhotulanh.ui.RecipeDetailFragment
 import com.ute.cuuhotulanh.ui.RecipeListFragment
+import com.ute.cuuhotulanh.ui.fridge.AddIngredientFragment
+import com.ute.cuuhotulanh.ui.fridge.FridgeViewModel
+import com.ute.cuuhotulanh.util.FakeData
 import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.IngredientTranslator
+import com.ute.cuuhotulanh.util.toast
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
+    private lateinit var homeViewModel: HomeViewModel
+    private lateinit var fridgeViewModel: FridgeViewModel
+    private lateinit var recipeAdapter: RecipeAdapter
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentHomeBinding.bind(view)
 
-        val listRecipe: List<Recipe> = listOf(
-            Recipe(
-                1,
-                "Trứng xào cà chua",
-                null,
-                13,
-                3,
-                3
-            ),
-            Recipe(
-                2,
-                "Bún đậu mắm tôm",
-                null,
-                13,
-                3,
-                3
-            ),
-            Recipe(
-                3,
-                "Bánh mì chảo",
-                null,
-                13,
-                3,
-                3
-            ),
-            Recipe(
-                4,
-                "Bánh mì chảo",
-                null,
-                13,
-                3,
-                3
-            ),
-        )
-        val adapter = RecipeAdapter(listRecipe) { selectedId ->
+        homeViewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]
+        fridgeViewModel = ViewModelProvider(requireActivity())[FridgeViewModel::class.java]
+
+        setupSuggestions()
+        setupIngredientInput()
+        observeChips()
+        setupActions()
+    }
+
+    private fun setupSuggestions() {
+        recipeAdapter = RecipeAdapter { selectedId ->
             navigateToRecipeDetail(selectedId)
         }
-        binding.rvSuggestions.adapter = adapter
-
-        setupIngredientInput()
-        binding.btnSearch.setOnClickListener {
-            navigateToRecipeList(getIngredients())
-        }
+        binding.rvSuggestions.adapter = recipeAdapter
+        // Giữ dữ liệu giả cho phần "Gợi ý hôm nay" tới khi T4 nối dữ liệu thật
+        recipeAdapter.submitList(FakeData.recipes())
     }
 
     private fun setupIngredientInput() {
         val inputLayout = binding.textInputLayoutIngredients
         val autoCompleteView = binding.editTextIngredients
-        val chipGroup = binding.chipGroupIngredients
 
         val translator = IngredientDictionaryProvider.get(requireContext())
         val suggestionAdapter = IngredientSuggestionAdapter(
@@ -83,38 +67,54 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         )
         autoCompleteView.setAdapter(suggestionAdapter)
 
-        fun addChip(rawName: String = autoCompleteView.text?.toString().orEmpty()) {
-            val name = rawName.trim()
-            if (name.isEmpty()) return
+        autoCompleteView.doAfterTextChanged {
+            inputLayout.error = null
+            inputLayout.helperText = null
+        }
 
-            val normalizedNew = translator.normalize(name)
-            val exists = (0 until chipGroup.childCount).any {
-                val existingText = (chipGroup.getChildAt(it) as Chip).text.toString()
-                existingText.equals(name, ignoreCase = true) ||
-                    (normalizedNew.isNotEmpty() && translator.normalize(existingText) == normalizedNew)
-            }
-            if (!exists) {
-                val chip = Chip(requireContext()).apply {
-                    text = name
-                    isCloseIconVisible = true
-                    setOnCloseIconClickListener { chipGroup.removeView(this) }
+        fun submitIngredient(rawName: String = autoCompleteView.text?.toString().orEmpty()) {
+            when (val result = homeViewModel.addChip(rawName, translator)) {
+                is AddChipResult.Added -> {
+                    autoCompleteView.setText("", false)
+                    autoCompleteView.dismissDropDown()
+                    inputLayout.error = null
+                    inputLayout.helperText = null
                 }
-                chipGroup.addView(chip)
+                is AddChipResult.AddedWithWarning -> {
+                    autoCompleteView.setText("", false)
+                    autoCompleteView.dismissDropDown()
+                    inputLayout.error = null
+                    inputLayout.helperText = result.warning
+                    requireContext().toast(result.warning)
+                }
+                is AddChipResult.Duplicate -> {
+                    autoCompleteView.setText("", false)
+                    autoCompleteView.dismissDropDown()
+                    inputLayout.error = null
+                    requireContext().toast(result.message)
+                }
+                is AddChipResult.LimitReached -> {
+                    autoCompleteView.dismissDropDown()
+                    inputLayout.error = result.message
+                    requireContext().toast(result.message)
+                }
+                is AddChipResult.Invalid -> {
+                    autoCompleteView.dismissDropDown()
+                    inputLayout.error = result.message
+                }
             }
-            autoCompleteView.setText("", false)
-            autoCompleteView.dismissDropDown()
         }
 
         autoCompleteView.setOnItemClickListener { parent, _, position, _ ->
             val selected = parent.getItemAtPosition(position) as? String ?: return@setOnItemClickListener
-            addChip(selected)
+            submitIngredient(selected)
         }
 
-        inputLayout.setEndIconOnClickListener { addChip() }
+        inputLayout.setEndIconOnClickListener { submitIngredient() }
         autoCompleteView.imeOptions = EditorInfo.IME_ACTION_DONE
         autoCompleteView.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                addChip()
+                submitIngredient()
                 true
             } else {
                 false
@@ -122,19 +122,73 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
-    private fun getIngredients(): List<String> {
-        val chipGroup = binding.chipGroupIngredients
-        return (0 until chipGroup.childCount).map {
-            (chipGroup.getChildAt(it) as Chip).text.toString()
+    /**
+     * Dựng lại toàn bộ ChipGroup từ LiveData mỗi khi onViewCreated chạy
+     * để giữ danh sách chip qua thao tác Back và xoay màn hình (BR-22b, TC-F18-05, TC-F18-06).
+     */
+    private fun observeChips() {
+        homeViewModel.chips.observe(viewLifecycleOwner) { chips ->
+            renderChips(chips)
         }
     }
 
-    private fun navigateToRecipeDetail(id: Int) {
-        val fragment = RecipeDetailFragment()
+    private fun renderChips(chips: List<String>) {
+        val chipGroup = binding.chipGroupIngredients
+        chipGroup.removeAllViews()
+        chips.forEach { name ->
+            val chip = Chip(requireContext()).apply {
+                text = name
+                isCloseIconVisible = true
+                setOnCloseIconClickListener {
+                    homeViewModel.removeChip(name)
+                }
+            }
+            chipGroup.addView(chip)
+        }
+    }
 
-        val bundle = Bundle()
-        bundle.putInt("id", id)
-        fragment.arguments = bundle
+    private fun setupActions() {
+        binding.addIngredientsToFridge.setOnClickListener {
+            navigateToAddIngredient()
+        }
+
+        binding.btnSearch.setOnClickListener {
+            if (homeViewModel.getCurrentChips().isNotEmpty()) {
+                handleSearchAction(hasFridgeIngredients = true)
+            } else {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val hasFridgeItems = fridgeViewModel.allIngredients.first().isNotEmpty()
+                    if (!isAdded || _binding == null) return@launch
+                    handleSearchAction(hasFridgeItems)
+                }
+            }
+        }
+    }
+
+    private fun handleSearchAction(hasFridgeIngredients: Boolean) {
+        when (val action = homeViewModel.resolveSearchAction(hasFridgeIngredients)) {
+            is HomeSearchAction.ShowEmptyWarning -> {
+                requireContext().toast(action.message)
+            }
+            is HomeSearchAction.NavigateToRecipeList -> {
+                navigateToRecipeList(action.ingredients)
+            }
+        }
+    }
+
+    private fun navigateToAddIngredient() {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, AddIngredientFragment())
+            .addToBackStack(null)
+            .commit()
+    }
+
+    private fun navigateToRecipeDetail(id: Int) {
+        val fragment = RecipeDetailFragment().apply {
+            arguments = Bundle().apply {
+                putInt("id", id)
+            }
+        }
 
         parentFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
@@ -143,11 +197,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun navigateToRecipeList(ingredients: List<String>) {
-        val fragment = RecipeListFragment()
-
-        val bundle = Bundle()
-        bundle.putStringArrayList("ingredients", ArrayList(ingredients))
-        fragment.arguments = bundle
+        val fragment = RecipeListFragment().apply {
+            arguments = Bundle().apply {
+                putStringArrayList(RecipeListFragment.ARG_INGREDIENTS, ArrayList(ingredients))
+            }
+        }
 
         parentFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
