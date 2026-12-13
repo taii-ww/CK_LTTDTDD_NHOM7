@@ -4,7 +4,7 @@ import com.ute.cuuhotulanh.data.remote.RecipeError
 
 /** Đổi Throwable bất kỳ thành RecipeError (nếu chưa phải thì coi là Other). */
 fun Throwable.asRecipeError(): RecipeError =
-    this as? RecipeError ?: RecipeError.Other(message, this)
+    this as? RecipeError ?: RecipeError.Other(null, this)
 
 /**
  * Hàm bậc cao dùng chung cho mọi nơi nhận Result từ Repository.

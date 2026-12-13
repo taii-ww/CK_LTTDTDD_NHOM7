@@ -23,6 +23,7 @@ import com.ute.cuuhotulanh.ui.fridge.FridgeViewModel
 import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.IngredientTranslator
 import com.ute.cuuhotulanh.util.ScanResult
+import com.ute.cuuhotulanh.util.pickFridgeSearchNames
 import com.ute.cuuhotulanh.util.toast
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -218,21 +219,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 handleSearchAction(hasFridgeIngredients = true)
             } else {
                 viewLifecycleOwner.lifecycleScope.launch {
-                    val hasFridgeItems = fridgeViewModel.allIngredients.first().isNotEmpty()
+                    val fridgeItems = fridgeViewModel.allIngredients.first()
                     if (!isAdded || _binding == null) return@launch
-                    handleSearchAction(hasFridgeItems)
+                    handleSearchAction(fridgeItems.isNotEmpty(), pickFridgeSearchNames(fridgeItems))
                 }
             }
         }
     }
 
-    private fun handleSearchAction(hasFridgeIngredients: Boolean) {
+    private fun handleSearchAction(hasFridgeIngredients: Boolean, fridgeNames: List<String> = emptyList()) {
         when (val action = homeViewModel.resolveSearchAction(hasFridgeIngredients)) {
             is HomeSearchAction.ShowEmptyWarning -> {
                 requireContext().toast(action.message)
             }
             is HomeSearchAction.NavigateToRecipeList -> {
-                navigateToRecipeList(action.ingredients)
+                navigateToRecipeList(action.ingredients.ifEmpty { fridgeNames })
             }
         }
     }

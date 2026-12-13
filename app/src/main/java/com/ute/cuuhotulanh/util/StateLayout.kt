@@ -24,6 +24,7 @@ class StateLayout(
 ) {
     private val stateRoot: View = root.findViewById(R.id.stateRoot)
     private val loading: View = root.findViewById(R.id.layoutLoading)
+    private val tvLoading: TextView = root.findViewById(R.id.tvLoading)
     private val empty: View = root.findViewById(R.id.layoutEmpty)
     private val error: View = root.findViewById(R.id.layoutError)
 
@@ -34,6 +35,11 @@ class StateLayout(
 
     init {
         root.findViewById<MaterialButton>(R.id.btnRetry).setOnClickListener { onRetry() }
+    }
+
+    /** Đổi nội dung chữ của trạng thái đang tải. */
+    fun setLoadingText(text: String) {
+        tvLoading.text = text
     }
 
     /** Đổi nội dung chữ của trạng thái rỗng (vd: màn Yêu thích). */

@@ -85,7 +85,7 @@ class HomeViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _suggestions.value = HomeSuggestionState.Error(e.message.orEmpty())
+                _suggestions.value = HomeSuggestionState.Error(e.asRecipeError().message.orEmpty())
             }
         }
     }
