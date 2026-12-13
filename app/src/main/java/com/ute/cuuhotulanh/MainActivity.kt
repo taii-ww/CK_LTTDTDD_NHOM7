@@ -51,7 +51,9 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setOnItemSelectedListener { item ->
             if (syncingTab) true else selectTab(item.itemId)
         }
-        binding.bottomNav.setOnItemReselectedListener { item -> selectTab(item.itemId) }
+        binding.bottomNav.setOnItemReselectedListener { item ->
+            if (!syncingTab) selectTab(item.itemId)
+        }
         syncSelectedTab()
 
         val openedFromNotification = handleOpenTabIntent(intent)
@@ -108,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         val manager = supportFragmentManager
         if (tab == currentTab && manager.backStackEntryCount == 0 &&
             manager.findFragmentById(R.id.fragment_container)?.javaClass == fragment.javaClass) return true
-        manager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        manager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         currentTab = tab
         showFragment(fragment)
         return true
@@ -120,9 +122,14 @@ class MainActivity : AppCompatActivity() {
             is FridgeFragment -> currentTab = R.id.nav_fridge
             is FavoritesFragment -> currentTab = R.id.nav_favorite
         }
-        syncingTab = true
-        binding.bottomNav.selectedItemId = currentTab
-        syncingTab = false
+        if (binding.bottomNav.selectedItemId != currentTab) {
+            syncingTab = true
+            try {
+                binding.bottomNav.selectedItemId = currentTab
+            } finally {
+                syncingTab = false
+            }
+        }
     }
 
     private fun showFragment(fragment: Fragment) {
