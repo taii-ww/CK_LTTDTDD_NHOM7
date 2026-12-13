@@ -109,7 +109,13 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
     fun addIngredient(ingredient: IngredientEntity, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                repository.addIngredient(ingredient)
+                val result = repository.addIngredient(ingredient)
+                if (result <= 0L) {
+                    withContext(Dispatchers.Main) {
+                        onError("Không thể lưu nguyên liệu")
+                    }
+                    return@launch
+                }
                 withContext(Dispatchers.Main) {
                     onSuccess()
                 }

@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
 
-class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
+class
+AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
     private var _binding: FragmentAddIngredientBinding? = null
     private val binding get() = _binding!!
