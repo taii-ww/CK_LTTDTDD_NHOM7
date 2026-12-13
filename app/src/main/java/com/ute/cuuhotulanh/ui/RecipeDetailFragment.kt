@@ -3,6 +3,7 @@ package com.ute.cuuhotulanh.ui
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -23,34 +24,61 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
     private var _binding: FragmentRecipeDetailBinding? = null
     private val binding get() = _binding!!
     private lateinit var stateLayout: StateLayout
+    private lateinit var favoriteViewModel: FavoriteViewModel
+    private var currentDetail: RecipeDetail? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentRecipeDetailBinding.bind(view)
         val viewModel = ViewModelProvider(this)[RecipeDetailViewModel::class.java]
+        favoriteViewModel = ViewModelProvider(requireActivity())[FavoriteViewModel::class.java]
         val id = arguments?.getInt("id", -1) ?: -1
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
+        binding.cardFavorite.setOnClickListener {
+            currentDetail?.let { detail ->
+                favoriteViewModel.toggleFavorite(detail)
+            }
+        }
         stateLayout = StateLayout(view, binding.scrollContent) {
             if (id >= 0) viewModel.load(id, force = true)
         }
         if (id < 0) {
+            binding.cardFavorite.visibility = View.GONE
             stateLayout.setErrorText("Không thể tải công thức", "Không tìm thấy món")
             stateLayout.render(UiState.ERROR)
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { state ->
-                    when (state) {
-                        DetailState.Loading -> stateLayout.render(UiState.LOADING)
-                        is DetailState.Error -> {
-                            stateLayout.setErrorText("Không thể tải công thức", state.message)
-                            stateLayout.render(UiState.ERROR)
+                launch {
+                    viewModel.state.collect { state ->
+                        when (state) {
+                            DetailState.Loading -> {
+                                binding.cardFavorite.visibility = View.GONE
+                                stateLayout.render(UiState.LOADING)
+                            }
+                            is DetailState.Error -> {
+                                binding.cardFavorite.visibility = View.GONE
+                                stateLayout.setErrorText("Không thể tải công thức", state.message)
+                                stateLayout.render(UiState.ERROR)
+                            }
+                            is DetailState.Content -> {
+                                bindDetail(state.detail)
+                                binding.cardFavorite.visibility = View.VISIBLE
+                                stateLayout.render(UiState.CONTENT)
+                            }
                         }
-                        is DetailState.Content -> {
-                            bindDetail(state.detail)
-                            stateLayout.render(UiState.CONTENT)
-                        }
+                    }
+                }
+                launch {
+                    favoriteViewModel.favoriteIds.collect { ids ->
+                        val targetId = currentDetail?.id ?: id
+                        updateFavoriteIcon(targetId in ids)
+                    }
+                }
+                launch {
+                    favoriteViewModel.errorMessage.collect { message ->
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -58,7 +86,24 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         viewModel.load(id)
     }
 
+    private fun updateFavoriteIcon(isFavorite: Boolean) {
+        if (_binding == null) return
+        if (isFavorite) {
+            binding.ivFavorite.setImageResource(R.drawable.ic_heart_red)
+            binding.ivFavorite.clearColorFilter()
+            binding.cardFavorite.contentDescription = "Bỏ khỏi yêu thích"
+        } else {
+            binding.ivFavorite.setImageResource(R.drawable.ic_heart_outline)
+            binding.ivFavorite.setColorFilter(
+                ContextCompat.getColor(requireContext(), R.color.gray_dark)
+            )
+            binding.cardFavorite.contentDescription = "Thêm vào yêu thích"
+        }
+    }
+
     private fun bindDetail(detail: RecipeDetail) {
+        currentDetail = detail
+        updateFavoriteIcon(detail.id in favoriteViewModel.favoriteIds.value)
         binding.tvRecipeName.text = detail.name
         Glide.with(binding.ivRecipeImage).load(detail.imageUrl)
             .placeholder(R.drawable.img_food).error(R.drawable.img_food)
