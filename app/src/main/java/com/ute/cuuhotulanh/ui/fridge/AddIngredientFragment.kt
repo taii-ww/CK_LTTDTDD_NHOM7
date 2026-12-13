@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.ute.cuuhotulanh.R
+import com.ute.cuuhotulanh.data.local.IngredientDao
 import com.ute.cuuhotulanh.data.local.IngredientEntity
 import com.ute.cuuhotulanh.databinding.FragmentAddIngredientBinding
 import com.ute.cuuhotulanh.util.IngredientParser
@@ -20,12 +21,13 @@ import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.IngredientUnit
 import com.ute.cuuhotulanh.util.ValidationMode
 import com.ute.cuuhotulanh.util.Validators
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import java.util.Locale
 
-class
-AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
+class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
     private var _binding: FragmentAddIngredientBinding? = null
     private val binding get() = _binding!!
@@ -105,6 +107,8 @@ AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
         }
 
         binding.btnSaveIngredient.setOnClickListener {
+            if (!binding.btnSaveIngredient.isEnabled) return@setOnClickListener
+
             val name = binding.etIngredientName.text?.toString()?.trim().orEmpty()
             val quantity = binding.etQuantity.text?.toString()?.trim().orEmpty()
             val unit = binding.autoUnit.text?.toString()?.trim().orEmpty()
@@ -119,31 +123,49 @@ AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                 mode = mode,
                 originalDate = existingIngredient?.expiryDate
             )
+            val parsedUnit = IngredientUnit.fromDisplayName(unit)
+            val unitError = when {
+                unit.isBlank() -> "Vui lòng chọn đơn vị"
+                parsedUnit == null -> "Đơn vị không hợp lệ. Vui lòng chọn từ danh sách"
+                else -> null
+            }
 
             binding.tilIngredientName.error = validationResult.nameError
             binding.tilQuantity.error = validationResult.qtyError
             binding.tilExpiryDate.error = validationResult.dateError
-            binding.tilUnit.error = if (unit.isBlank()) "Vui lòng chọn đơn vị" else null
+            binding.tilUnit.error = unitError
 
-            if (!validationResult.isValid || unit.isBlank()) {
+            if (!validationResult.isValid || parsedUnit == null) {
                 return@setOnClickListener
             }
 
             val quantityValue = quantity.toDouble()
-            val normalizedId = name.lowercase(Locale.ROOT).replace(Regex("\\s+"), "_")
+            val normalizedId = IngredientDao.normalizeIngredientId(name)
+            val canonicalUnit = parsedUnit.displayName
+            val validCategory = categoryButtons.map { it.second }
+                .firstOrNull { it == selectedCategory } ?: "Rau củ"
+            val formattedExpiry = Validators.parseFlexibleDate(expiry)?.format() ?: expiry
+            val normalizedNote = note.takeIf { it.isNotEmpty() }
+
             binding.btnSaveIngredient.isEnabled = false
 
             viewLifecycleOwner.lifecycleScope.launch {
+                val appContext = requireContext().applicationContext
+                val apiName = withContext(Dispatchers.IO) {
+                    IngredientDictionaryProvider.toApiName(appContext, name)
+                }
+                if (!isAdded || _binding == null) return@launch
+
                 if (!isEditMode) {
                     val entity = IngredientEntity(
                         ingredientId = normalizedId,
                         NameVi = name,
-                        apiName = IngredientDictionaryProvider.toApiName(requireContext(), name),
-                        category = selectedCategory,
+                        apiName = apiName,
+                        category = validCategory,
                         quantity = quantityValue,
-                        unit = unit,
-                        note = note,
-                        expiryDate = expiry
+                        unit = canonicalUnit,
+                        note = normalizedNote,
+                        expiryDate = formattedExpiry
                     )
 
                     viewModel.addIngredient(
@@ -153,7 +175,7 @@ AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(
                                 requireContext(),
-                                "Đã thêm nguyên liệu: $name ($selectedCategory)",
+                                "Đã thêm nguyên liệu: $name ($validCategory)",
                                 Toast.LENGTH_SHORT
                             ).show()
                             parentFragmentManager.popBackStack()
@@ -173,12 +195,12 @@ AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     val updatedEntity = current.copy(
                         ingredientId = normalizedId,
                         NameVi = name,
-                        apiName = IngredientDictionaryProvider.toApiName(requireContext(), name),
-                        category = selectedCategory,
+                        apiName = apiName,
+                        category = validCategory,
                         quantity = quantityValue,
-                        unit = unit,
-                        note = note,
-                        expiryDate = expiry
+                        unit = canonicalUnit,
+                        note = normalizedNote,
+                        expiryDate = formattedExpiry
                     )
                     viewModel.updateIngredient(
                         ingredient = updatedEntity,
