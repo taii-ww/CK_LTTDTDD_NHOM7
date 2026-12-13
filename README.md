@@ -179,4 +179,19 @@ Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API
 | `IngredientTranslator.suggest(query, maxResults = 5): List<String>` | Gợi ý tối đa 5 nguyên liệu khớp tiền tố không dấu cho `AutoComplete` trên `HomeFragment` |
 | `IngredientDictionaryProvider.get(context)` / `toApiName(context, name)` | Lấy instance đã cache trong bộ nhớ; ưu tiên tra từ điển trước khi fallback sang ML Kit |
 
+## Trang chủ, HomeViewModel & Bộ lọc món ăn (`[P3]`)
+
+| Thành phần | Mô tả |
+|---|---|
+| `HomeViewModel.chips: LiveData<List<String>>` | Giữ danh sách chip nguyên liệu qua thao tác Back và xoay màn hình (BR-22b); `HomeFragment` dựng lại chip mỗi lần `onViewCreated` |
+| `HomeViewModel.addChip(rawInput, translator): AddChipResult` | Validate bằng `Validators.validateName` (P1), chống trùng bằng khóa chuẩn hóa `IngredientTranslator.normalize` (P2), giới hạn tối đa 15 chip (BR-23), nguyên liệu ngoài từ điển vẫn thêm kèm cảnh báo nhẹ (BR-24) |
+| `HomeViewModel.removeChip(chip): Boolean` | Xóa chip khỏi `LiveData` khi bấm nút X (BR-03) |
+| `HomeViewModel.resolveSearchAction(hasFridgeIngredients): HomeSearchAction` | Khi 0 chip và tủ lạnh rỗng → trả `ShowEmptyWarning("Hãy nhập hoặc thêm nguyên liệu vào tủ")` không điều hướng (BR-05); ngược lại → `NavigateToRecipeList` |
+| `RecipeAdapter` (`ui/home`) | Chuyển sang `ListAdapter<Recipe, RecipeViewHolder>` kèm `DiffUtil` và `ItemRecipeBinding` |
+| `RecipeFilters.quick: (Recipe) -> Boolean` | Lọc món nấu nhanh có `readyInMinutes != null` (`time > 0`) và `<= 15` phút (BR-07) |
+| `RecipeFilters.usesExpiring(expiringNames, translator): (Recipe) -> Boolean` | Hàm bậc cao trả về bộ lọc kiểm tra món có sử dụng nguyên liệu sắp hết hạn (hỗ trợ tên Anh/Việt, số nhiều và khớp theo ranh giới từ) |
+| `RecipeFilters.apply(recipes, filters, sortByFewestMissing / sort): List<Recipe>` | Gộp các bộ lọc bằng `filter { r -> filters.all { it(r) } }` và sắp xếp bằng `sortedBy` (BR-07, BR-33) |
+| `RecipeFilters.extractExpiringNames(ingredients, today): Set<String>` | Trích xuất danh sách tên nguyên liệu sắp hết hạn (`<= 3` ngày hoặc quá hạn, BR-08) từ Room `IngredientEntity` |
+
+
 
