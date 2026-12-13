@@ -74,11 +74,15 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
         binding.btnCapture.visibility = View.GONE
     }
 
-    private fun showResults(names: List<String>) {
+    private fun showResults(names: List<String>, rawLabels: List<String>) {
         binding.progress.visibility = View.GONE
         binding.btnCapture.isEnabled = true
         binding.btnCapture.text = "Chụp lại"
-        binding.tvMessage.text = if (names.isEmpty()) "Không nhận diện được, thử chụp gần hơn hoặc nhập tay" else "Chọn nguyên liệu nhận diện được"
+        binding.tvMessage.text = when {
+            names.isNotEmpty() -> "Chọn nguyên liệu nhận diện được"
+            rawLabels.isNotEmpty() -> "Máy nhận ra: ${rawLabels.take(3).joinToString(", ")}. Chưa khớp nguyên liệu nào — thử chụp gần hơn, nền đơn giản hoặc nhập tay."
+            else -> "Không nhận diện được, thử chụp gần hơn hoặc nhập tay"
+        }
         names.forEach { name ->
             binding.chipResults.addView(Chip(requireContext()).apply {
                 text = name

@@ -1,6 +1,7 @@
 package com.ute.cuuhotulanh.ui.camera
 
 import android.content.Context
+import android.util.Log
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -13,6 +14,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import com.ute.cuuhotulanh.BuildConfig
 import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.mapLabelsToIngredients
 
@@ -40,7 +42,7 @@ class CameraScanController(private val context: Context) {
         }, ContextCompat.getMainExecutor(context))
     }
 
-    fun capture(onResult: (List<String>) -> Unit, onError: () -> Unit) {
+    fun capture(onResult: (List<String>, List<String>) -> Unit, onError: () -> Unit) {
         val imageCapture = capture ?: return onError()
         imageCapture.takePicture(ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageCapturedCallback() {
             override fun onCaptureSuccess(image: ImageProxy) {
@@ -58,17 +60,24 @@ class CameraScanController(private val context: Context) {
     }
 
     @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
-    private fun process(image: ImageProxy, onResult: (List<String>) -> Unit, onError: () -> Unit) {
+    private fun process(image: ImageProxy, onResult: (List<String>, List<String>) -> Unit, onError: () -> Unit) {
         var labeler: com.google.mlkit.vision.label.ImageLabeler? = null
         try {
             val mediaImage = image.image ?: throw IllegalStateException("Image unavailable")
             val input = InputImage.fromMediaImage(mediaImage, image.imageInfo.rotationDegrees)
-            val client = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS)
+            val options = ImageLabelerOptions.Builder().setConfidenceThreshold(0.3f).build()
+            val client = ImageLabeling.getClient(options)
             labeler = client
             client.process(input).addOnSuccessListener { labels ->
                 if (!closed) {
+                    if (BuildConfig.DEBUG) {
+                        Log.d("ScanLabels", labels.joinToString(", ") { "${it.text}:${it.confidence}" })
+                    }
                     val translator = IngredientDictionaryProvider.get(context)
-                    onResult(mapLabelsToIngredients(labels.map { it.text to it.confidence }, toVietnamese = translator::toVietnamese))
+                    onResult(
+                        mapLabelsToIngredients(labels.map { it.text to it.confidence }, toVietnamese = translator::toVietnamese),
+                        labels.map { it.text }
+                    )
                 }
             }.addOnFailureListener {
                 if (!closed) onError()
