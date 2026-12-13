@@ -34,7 +34,6 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
         binding.btnCapture.isEnabled = false
         binding.btnCapture.setOnClickListener {
             if (!cameraReady) {
-                controller?.close()
                 startCamera()
                 return@setOnClickListener
             }
@@ -57,12 +56,12 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
             binding.btnAdd.isEnabled = false
             binding.btnCapture.isEnabled = false
             ViewModelProvider(requireActivity())[FridgeViewModel::class.java].addQuickIngredients(selectedResults(), { count ->
-                if (_binding != null) {
+                if (_binding?.root === view) {
                     requireContext().toast("Đã thêm $count nguyên liệu vào tủ lạnh")
                     parentFragmentManager.popBackStack()
                 }
             }, { message ->
-                if (_binding != null) {
+                if (_binding?.root === view) {
                     binding.btnAddToFridge.isEnabled = true
                     binding.btnAdd.isEnabled = true
                     binding.btnCapture.isEnabled = true
@@ -78,7 +77,9 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
     }
 
     private fun startCamera() {
+        controller?.close()
         cameraReady = false
+        binding.btnCapture.visibility = View.VISIBLE
         binding.btnCapture.isEnabled = false
         binding.tvMessage.text = "Đang mở camera..."
         val scanner = CameraScanController(requireContext().applicationContext)

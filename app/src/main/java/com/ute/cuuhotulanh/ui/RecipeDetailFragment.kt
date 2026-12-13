@@ -23,7 +23,6 @@ import kotlinx.coroutines.launch
 class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
     private var _binding: FragmentRecipeDetailBinding? = null
     private val binding get() = _binding!!
-    private lateinit var stateLayout: StateLayout
     private lateinit var favoriteViewModel: FavoriteViewModel
     private var currentDetail: RecipeDetail? = null
 
@@ -39,7 +38,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
                 favoriteViewModel.toggleFavorite(detail)
             }
         }
-        stateLayout = StateLayout(view, binding.scrollContent) {
+        val stateLayout = StateLayout(view, binding.scrollContent) {
             if (id >= 0) viewModel.load(id, force = true)
         }
         if (id < 0) {

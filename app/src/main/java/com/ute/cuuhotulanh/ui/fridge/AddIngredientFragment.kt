@@ -40,10 +40,13 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
     private var isLoadingExisting: Boolean = false
     private var isDeleting: Boolean = false
     private var deleteConfirmDialog: AlertDialog? = null
+    private var datePickerDialog: DatePickerDialog? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentAddIngredientBinding.bind(view)
+        selectedCategory = savedInstanceState?.getString("selected_category") ?: selectedCategory
+        isDeleting = false
 
         val viewModel = ViewModelProvider(requireActivity())[FridgeViewModel::class.java]
         editingIngredientId = arguments?.getLong("ingredient_id", -1L) ?: -1L
@@ -89,7 +92,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             binding.btnDeleteIngredient.isEnabled = false
             viewLifecycleOwner.lifecycleScope.launch {
                 val item = viewModel.getIngredientById(editingIngredientId)
-                if (!isAdded || _binding == null) return@launch
+                if (!isAdded || _binding?.root !== view) return@launch
                 isLoadingExisting = false
                 if (item == null) {
                     Toast.makeText(
@@ -101,6 +104,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     return@launch
                 }
                 existingIngredient = item
+                if (savedInstanceState == null) {
                 binding.etIngredientName.setText(item.NameVi)
                 binding.etQuantity.setText(formatQuantityForInput(item.quantity))
                 binding.autoUnit.setText(item.unit, false)
@@ -111,6 +115,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                 binding.etNote.setText(item.note.orEmpty())
                 selectedCategory = categoryButtons.map { it.second }
                     .firstOrNull { it == item.category } ?: "Rau củ"
+                }
                 updateCategorySelection(categoryButtons)
                 binding.btnSaveIngredient.isEnabled = true
                 binding.btnDeleteIngredient.isEnabled = true
@@ -131,7 +136,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     dialog.dismiss()
                 }
                 .setPositiveButton(R.string.action_delete) { _, _ ->
-                    if (!isAdded || _binding == null || isDeleting) return@setPositiveButton
+                    if (!isAdded || _binding?.root !== view || isDeleting) return@setPositiveButton
                     isDeleting = true
                     binding.btnDeleteIngredient.isEnabled = false
                     binding.btnSaveIngredient.isEnabled = false
@@ -140,7 +145,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     viewModel.deleteIngredientById(
                         id = editingIngredientId,
                         onSuccess = {
-                            if (!isAdded || _binding == null) return@deleteIngredientById
+                            if (!isAdded || _binding?.root !== view) return@deleteIngredientById
                             isDeleting = false
                             val msg = if (!deletedName.isNullOrBlank()) {
                                 "Đã xóa: $deletedName"
@@ -151,7 +156,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                             parentFragmentManager.popBackStack()
                         },
                         onError = { message ->
-                            if (!isAdded || _binding == null) return@deleteIngredientById
+                            if (!isAdded || _binding?.root !== view) return@deleteIngredientById
                             isDeleting = false
                             binding.btnDeleteIngredient.isEnabled = true
                             binding.btnSaveIngredient.isEnabled = existingIngredient != null
@@ -214,7 +219,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                 val apiName = withContext(Dispatchers.IO) {
                     IngredientDictionaryProvider.toApiName(appContext, name)
                 }
-                if (!isAdded || _binding == null) return@launch
+                if (!isAdded || _binding?.root !== view) return@launch
 
                 if (!isEditMode) {
                     val entity = IngredientEntity(
@@ -231,7 +236,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     viewModel.addIngredient(
                         ingredient = entity,
                         onSuccess = {
-                            if (!isAdded || _binding == null) return@addIngredient
+                            if (!isAdded || _binding?.root !== view) return@addIngredient
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(
                                 requireContext(),
@@ -241,7 +246,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                             parentFragmentManager.popBackStack()
                         },
                         onError = { message ->
-                            if (!isAdded || _binding == null) return@addIngredient
+                            if (!isAdded || _binding?.root !== view) return@addIngredient
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                         }
@@ -265,14 +270,14 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     viewModel.updateIngredient(
                         ingredient = updatedEntity,
                         onSuccess = {
-                            if (!isAdded || _binding == null) return@updateIngredient
+                            if (!isAdded || _binding?.root !== view) return@updateIngredient
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(requireContext(), "Đã cập nhật: $name", Toast.LENGTH_SHORT).show()
                             binding.btnDeleteIngredient.visibility = View.GONE
                             parentFragmentManager.popBackStack()
                         },
                         onError = { message ->
-                            if (!isAdded || _binding == null) return@updateIngredient
+                            if (!isAdded || _binding?.root !== view) return@updateIngredient
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                         }
@@ -319,7 +324,8 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
     }
 
     private fun setupDatePicker(isEditMode: Boolean) {
-        val openPicker = {
+        val openPicker = picker@{
+            if (datePickerDialog?.isShowing == true) return@picker
             val existingDate = Validators.parseFlexibleDate(
                 binding.etExpiryDate.text?.toString().orEmpty()
             )
@@ -356,6 +362,8 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                 dialog.datePicker.minDate = todayStart.timeInMillis
             }
 
+            datePickerDialog = dialog
+            dialog.setOnDismissListener { if (datePickerDialog === dialog) datePickerDialog = null }
             dialog.show()
         }
 
@@ -392,10 +400,17 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("selected_category", selectedCategory)
+    }
+
     override fun onDestroyView() {
-        super.onDestroyView()
+        datePickerDialog?.dismiss()
+        datePickerDialog = null
         deleteConfirmDialog?.dismiss()
         deleteConfirmDialog = null
         _binding = null
+        super.onDestroyView()
     }
 }

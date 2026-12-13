@@ -18,8 +18,6 @@ import kotlinx.coroutines.launch
 
 class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
 
-    private lateinit var stateLayout: StateLayout
-    private lateinit var adapter: RecipeResultAdapter
     private lateinit var favoriteViewModel: FavoriteViewModel
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -29,7 +27,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
         view.findViewById<TextView>(R.id.tvLoading)?.text = "Đang tải danh sách yêu thích..."
 
-        adapter = RecipeResultAdapter(
+        val adapter = RecipeResultAdapter(
             onFavoriteClick = { recipe ->
                 favoriteViewModel.removeFavorite(recipe.id)
             },
@@ -39,7 +37,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
         )
         recyclerView.adapter = adapter
 
-        stateLayout = StateLayout(view, recyclerView) {
+        val stateLayout = StateLayout(view, recyclerView) {
             favoriteViewModel.retryFavorites()
         }
         stateLayout.setEmptyText(

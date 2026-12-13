@@ -22,7 +22,7 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
 
     private var _binding: FragmentRecipeListBinding? = null
     private val binding get() = _binding!!
-    private lateinit var stateLayout: StateLayout
+    private var stateLayout: StateLayout? = null
     private lateinit var viewModel: RecipeListViewModel
     private lateinit var favoriteViewModel: FavoriteViewModel
     private lateinit var adapter: RecipeResultAdapter
@@ -54,7 +54,7 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
         stateLayout = StateLayout(view, binding.rvRecipes) {
             viewModel.load(ingredients, force = true)
         }
-        stateLayout.setEmptyText(
+        stateLayout?.setEmptyText(
             title = "Chưa tìm thấy món phù hợp",
             message = "Thử thêm nguyên liệu hoặc bỏ bớt bộ lọc nhé"
         )
@@ -66,14 +66,14 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
                 launch {
                     viewModel.state.collect { state ->
                         when (state) {
-                            RecipeListState.Loading -> stateLayout.render(UiState.LOADING)
+                            RecipeListState.Loading -> stateLayout?.render(UiState.LOADING)
                             RecipeListState.Empty -> {
                                 binding.tvResultCount.text = "Tìm thấy 0 món phù hợp"
-                                stateLayout.render(UiState.EMPTY)
+                                stateLayout?.render(UiState.EMPTY)
                             }
                             is RecipeListState.Error -> {
-                                stateLayout.setErrorText("Không thể tải món ăn", state.message)
-                                stateLayout.render(UiState.ERROR)
+                                stateLayout?.setErrorText("Không thể tải món ăn", state.message)
+                                stateLayout?.render(UiState.ERROR)
                             }
                             is RecipeListState.Content -> applyFilters()
                         }
@@ -102,7 +102,7 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
 
         adapter.submitRecipes(recipes)
         binding.tvResultCount.text = "Tìm thấy ${recipes.size} món phù hợp"
-        stateLayout.render(if (recipes.isEmpty()) UiState.EMPTY else UiState.CONTENT)
+        stateLayout?.render(if (recipes.isEmpty()) UiState.EMPTY else UiState.CONTENT)
     }
 
     private fun openRecipeDetail(id: Int) {
@@ -115,7 +115,9 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
+        binding.rvRecipes.adapter = null
+        stateLayout = null
         _binding = null
+        super.onDestroyView()
     }
 }
