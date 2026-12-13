@@ -25,28 +25,31 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Nút tim đỏ nổi góc trên phải của ảnh, mặc định ẩn -->
+        <!-- Nút tim nổi góc trên phải của ảnh -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardFavorite"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="6dp"
-            android:visibility="gone"
-            tools:visibility="visible"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Yêu thích"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:visibility="visible"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
             app:layout_constraintEnd_toEndOf="@id/imageRecipe"
             app:layout_constraintTop_toTopOf="@id/imageRecipe">
 
             <ImageView
                 android:id="@+id/ivFavorite"
-                android:layout_width="17dp"
-                android:layout_height="17dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_heart_red" />
+                android:src="@drawable/ic_heart_outline" />
         </com.google.android.material.card.MaterialCardView>
 
         <TextView

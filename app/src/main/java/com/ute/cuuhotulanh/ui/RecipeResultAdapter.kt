@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.ute.cuuhotulanh.R
@@ -13,8 +14,10 @@ import com.ute.cuuhotulanh.util.gone
 import com.ute.cuuhotulanh.util.show
 
 class RecipeResultAdapter(
-    private val recipes: List<Recipe>,
-    private val showFavorite: Boolean = false,
+    private var recipes: List<Recipe> = emptyList(),
+    private val showFavorite: Boolean = true,
+    private var favoriteIds: Set<Int> = emptySet(),
+    private val onFavoriteClick: (Recipe) -> Unit = {},
     private val onItemClick: (Int) -> Unit = {}
 ) : RecyclerView.Adapter<RecipeResultAdapter.ViewHolder>() {
 
@@ -25,6 +28,25 @@ class RecipeResultAdapter(
         val enough: TextView = itemView.findViewById(R.id.tvIngredientStatusEnough)
         val miss: TextView = itemView.findViewById(R.id.tvIngredientStatusMiss)
         val cardFavorite: View = itemView.findViewById(R.id.cardFavorite)
+        val ivFavorite: ImageView = itemView.findViewById(R.id.ivFavorite)
+    }
+
+    fun submitRecipes(newRecipes: List<Recipe>) {
+        recipes = newRecipes
+        notifyDataSetChanged()
+    }
+
+    fun updateFavoriteIds(newFavoriteIds: Set<Int>) {
+        if (favoriteIds == newFavoriteIds) return
+        val previousIds = favoriteIds
+        favoriteIds = newFavoriteIds
+        recipes.forEachIndexed { index, recipe ->
+            val wasFav = recipe.id in previousIds
+            val isFav = recipe.id in newFavoriteIds
+            if (wasFav != isFav) {
+                notifyItemChanged(index)
+            }
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -46,8 +68,25 @@ class RecipeResultAdapter(
         holder.enough.text = "Có ${recipe.ingredientEnough} nguyên liệu"
         holder.miss.text = "Thiếu ${recipe.ingredientMiss}"
 
-        // Mặc định ẩn tim. Màn Yêu thích sẽ truyền showFavorite = true
-        if (showFavorite) holder.cardFavorite.show() else holder.cardFavorite.gone()
+        if (showFavorite) {
+            holder.cardFavorite.show()
+            val isFav = recipe.id in favoriteIds
+            if (isFav) {
+                holder.ivFavorite.setImageResource(R.drawable.ic_heart_red)
+                holder.ivFavorite.clearColorFilter()
+                holder.cardFavorite.contentDescription = "Bỏ ${recipe.name} khỏi yêu thích"
+            } else {
+                holder.ivFavorite.setImageResource(R.drawable.ic_heart_outline)
+                holder.ivFavorite.setColorFilter(
+                    ContextCompat.getColor(holder.itemView.context, R.color.gray_dark)
+                )
+                holder.cardFavorite.contentDescription = "Thêm ${recipe.name} vào yêu thích"
+            }
+            holder.cardFavorite.setOnClickListener { onFavoriteClick(recipe) }
+        } else {
+            holder.cardFavorite.gone()
+            holder.cardFavorite.setOnClickListener(null)
+        }
 
         holder.itemView.setOnClickListener { onItemClick(recipe.id) }
     }
