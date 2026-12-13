@@ -221,7 +221,7 @@ Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API
 | `MainActivity` & `CuuHoTuLanhApp` | Đăng ký lịch định kỳ không trùng lặp, xin quyền `POST_NOTIFICATIONS` qua `ActivityResultContracts.RequestPermission` (từ chối vẫn chạy bình thường, TC-F19-02), xử lý `open_tab = "fridge"` ở cả `onCreate` và `onNewIntent` để tự chuyển sang tab **Tủ lạnh** |
 
 ### Cách test tính năng thông báo hết hạn
-1. **Test nhanh trên thiết bị / máy ảo (bản Debug):**
+1. **Test trên thiết bị / máy ảo:**
    - Mở tab **Tủ lạnh** và thêm ít nhất 1 nguyên liệu có hạn sử dụng trong vòng **3 ngày tới** (hoặc đã quá hạn).
    - Cấp quyền Thông báo khi app hỏi (trên Android 13+).
    - Bấm vào thông báo trên thanh trạng thái → app tự động mở đúng tab **Tủ lạnh** (`open_tab = "fridge"`).

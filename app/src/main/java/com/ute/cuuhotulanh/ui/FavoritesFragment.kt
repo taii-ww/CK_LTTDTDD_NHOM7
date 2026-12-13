@@ -2,14 +2,13 @@ package com.ute.cuuhotulanh.ui
 
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.RecyclerView
+import com.ute.cuuhotulanh.databinding.FragmentFavoritesBinding
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.data.mapper.toRecipe
 import com.ute.cuuhotulanh.util.StateLayout
@@ -24,8 +23,9 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
         super.onViewCreated(view, savedInstanceState)
 
         favoriteViewModel = ViewModelProvider(requireActivity())[FavoriteViewModel::class.java]
-        val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
-        view.findViewById<TextView>(R.id.tvLoading)?.text = "Đang tải danh sách yêu thích..."
+        val binding = FragmentFavoritesBinding.bind(view)
+        val recyclerView = binding.rvFavorites
+        binding.favoritesState.tvLoading.text = getString(R.string.favorite_loading)
 
         val adapter = RecipeResultAdapter(
             onFavoriteClick = { recipe ->
@@ -41,8 +41,8 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
             favoriteViewModel.retryFavorites()
         }
         stateLayout.setEmptyText(
-            title = "Chưa có món yêu thích",
-            message = "Bấm vào biểu tượng trái tim ở món ăn để lưu lại tại đây"
+            title = getString(R.string.favorite_empty_title),
+            message = getString(R.string.favorite_empty_message)
         )
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -58,7 +58,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
                             }
                             is FavoritesUiState.Error -> {
                                 stateLayout.setErrorText(
-                                    "Không thể tải danh sách yêu thích",
+                                    getString(R.string.favorite_error_title),
                                     uiState.message
                                 )
                                 stateLayout.render(UiState.ERROR)
