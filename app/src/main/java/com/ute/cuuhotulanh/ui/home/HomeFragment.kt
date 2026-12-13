@@ -55,7 +55,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     else -> false
                 }
             }
-            requireContext().toast("Đã thêm $count nguyên liệu")
+            requireContext().toast(getString(R.string.home_scan_added, count))
         }
     }
 
@@ -78,8 +78,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             binding.tvSeeAllSuggestions.visibility = if (homeViewModel.suggestionNamesVi.isNotEmpty()) View.VISIBLE else View.GONE
             binding.btnRetrySuggestions.visibility = if (state is HomeSuggestionState.Error) View.VISIBLE else View.GONE
             val message = when (state) {
-                HomeSuggestionState.Guide -> "Hãy thêm nguyên liệu vào tủ để nhận gợi ý món ăn"
-                HomeSuggestionState.Empty -> "Chưa tìm thấy món ăn phù hợp"
+                HomeSuggestionState.Guide -> getString(R.string.home_suggestion_guide)
+                HomeSuggestionState.Empty -> getString(R.string.home_suggestion_empty)
                 is HomeSuggestionState.Error -> state.message
                 else -> null
             }
@@ -202,7 +202,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 fridgeViewModel.addQuickIngredients(chips.map { ScanResult(it, null, "") }, { count ->
                     if (_binding != null) {
                         binding.addIngredientsToFridge.isEnabled = true
-                        requireContext().toast("Đã thêm $count nguyên liệu vào tủ lạnh")
+                        requireContext().toast(getString(R.string.home_fridge_added, count))
                     }
                 }, { message ->
                     if (_binding != null) {

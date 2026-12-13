@@ -34,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Đang tìm món ngon cho bạn..."
+            android:text="@string/state_state_text_1"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
     </LinearLayout>
@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:gravity="center"
-            android:text="Chưa tìm thấy món phù hợp"
+            android:text="@string/state_state_text_2"
             android:textColor="@color/gray_dark"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -83,7 +83,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Thử thêm nguyên liệu hoặc bỏ bớt bộ lọc nhé"
+            android:text="@string/state_state_text_3"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
     </LinearLayout>
@@ -121,7 +121,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:gravity="center"
-            android:text="Không có kết nối mạng"
+            android:text="@string/state_state_text_4"
             android:textColor="@color/gray_dark"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -132,7 +132,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Kiểm tra lại Wi-Fi hoặc dữ liệu di động rồi thử lại nhé"
+            android:text="@string/state_state_text_5"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
@@ -142,7 +142,7 @@
             android:layout_height="48dp"
             android:layout_marginTop="24dp"
             android:paddingHorizontal="28dp"
-            android:text="Thử lại"
+            android:text="@string/state_state_text_6"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textStyle="bold"

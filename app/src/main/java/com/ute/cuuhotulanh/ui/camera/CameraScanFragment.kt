@@ -34,7 +34,6 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
         binding.btnCapture.isEnabled = false
         binding.btnCapture.setOnClickListener {
             if (!cameraReady) {
-                controller?.close()
                 startCamera()
                 return@setOnClickListener
             }
@@ -44,7 +43,7 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
             binding.btnAddToFridge.visibility = View.GONE
             binding.tvFallback.visibility = View.GONE
             binding.chipResults.removeAllViews()
-            binding.tvMessage.text = "Đang nhận diện..."
+            binding.tvMessage.text = getString(R.string.camera_recognizing)
             controller?.capture(::showResults, ::showError)
         }
         binding.btnAdd.setOnClickListener {
@@ -57,12 +56,12 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
             binding.btnAdd.isEnabled = false
             binding.btnCapture.isEnabled = false
             ViewModelProvider(requireActivity())[FridgeViewModel::class.java].addQuickIngredients(selectedResults(), { count ->
-                if (_binding != null) {
-                    requireContext().toast("Đã thêm $count nguyên liệu vào tủ lạnh")
+                if (_binding?.root === view) {
+                    requireContext().toast(getString(R.string.camera_added, count))
                     parentFragmentManager.popBackStack()
                 }
             }, { message ->
-                if (_binding != null) {
+                if (_binding?.root === view) {
                     binding.btnAddToFridge.isEnabled = true
                     binding.btnAdd.isEnabled = true
                     binding.btnCapture.isEnabled = true
@@ -78,21 +77,23 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
     }
 
     private fun startCamera() {
+        controller?.close()
         cameraReady = false
+        binding.btnCapture.visibility = View.VISIBLE
         binding.btnCapture.isEnabled = false
-        binding.tvMessage.text = "Đang mở camera..."
+        binding.tvMessage.text = getString(R.string.camera_opening)
         val scanner = CameraScanController(requireContext().applicationContext)
         controller = scanner
         scanner.start(viewLifecycleOwner, binding.previewView, {
             cameraReady = true
-            binding.btnCapture.text = "Chụp"
+            binding.btnCapture.text = getString(R.string.camera_capture)
             binding.tvMessage.text = ""
             binding.btnCapture.isEnabled = true
         }, ::showError)
     }
 
     private fun showPermissionDenied() {
-        binding.tvMessage.text = "Cần quyền camera để quét, bạn có thể nhập tay"
+        binding.tvMessage.text = getString(R.string.camera_permission)
         binding.btnCapture.visibility = View.GONE
     }
 
@@ -100,15 +101,15 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
         binding.tvFallback.visibility = if (usedFallback) View.VISIBLE else View.GONE
         binding.progress.visibility = View.GONE
         binding.btnCapture.isEnabled = true
-        binding.btnCapture.text = "Chụp lại"
+        binding.btnCapture.text = getString(R.string.camera_retry_capture)
         binding.tvMessage.text = when {
-            names.isNotEmpty() -> "Chọn nguyên liệu nhận diện được"
-            rawLabels.isNotEmpty() -> "Máy nhận ra: ${rawLabels.take(3).joinToString(", ")}. Chưa khớp nguyên liệu nào — thử chụp gần hơn, nền đơn giản hoặc nhập tay."
-            else -> "Không nhận diện được, thử chụp gần hơn hoặc nhập tay"
+            names.isNotEmpty() -> getString(R.string.camera_choose)
+            rawLabels.isNotEmpty() -> getString(R.string.camera_raw_labels, rawLabels.take(3).joinToString(", "))
+            else -> getString(R.string.camera_empty)
         }
         names.forEach { result ->
             binding.chipResults.addView(Chip(requireContext()).apply {
-                text = result.expiry?.let { "${result.nameVi} · HSD $it" } ?: result.nameVi
+                text = result.expiry?.let { getString(R.string.camera_expiry, result.nameVi, it) } ?: result.nameVi
                 tag = result
                 isCheckable = true
             })
@@ -124,8 +125,8 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
 
     private fun showError() {
         binding.progress.visibility = View.GONE
-        binding.tvMessage.text = "Có lỗi xảy ra, vui lòng thử lại"
-        binding.btnCapture.text = "Chụp lại"
+        binding.tvMessage.text = getString(R.string.camera_error)
+        binding.btnCapture.text = getString(R.string.camera_retry_capture)
         binding.btnCapture.isEnabled = controller != null
     }
 

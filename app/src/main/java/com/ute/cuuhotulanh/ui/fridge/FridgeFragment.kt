@@ -26,7 +26,7 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
     private var _binding: FragmentFridgeBinding? = null
     private val binding get() = _binding!!
     private lateinit var adapter: IngredientAdapter
-    private lateinit var stateLayout: StateLayout
+    private var stateLayout: StateLayout? = null
 
     private var selectedCategory: String? = null
     private var latestEntities: List<IngredientEntity> = emptyList()
@@ -63,6 +63,18 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
         }
     }
 
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        val categories = mapOf(
+            R.id.chipVegetable to "Rau củ", R.id.chipMeat to "Thịt",
+            R.id.chipWater to "Nước", R.id.chipEgg to "Trứng",
+            R.id.chipFruit to "Trái cây", R.id.chipFish to "Cá",
+            R.id.chipDry to "Đồ khô", R.id.chipOther to "Khác"
+        )
+        selectedCategory = categories[binding.chipGroupCategory.checkedChipId]
+        renderFridge(latestEntities)
+    }
+
     private fun setupCategoryChips() {
         val chipToCategory = mapOf(
             R.id.chipAll to null,
@@ -90,8 +102,8 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
         val totalCount = entities.size
         val useSoonCount = entities.count { isExpiringSoon(it.expiryDate, today) }
 
-        binding.tvTotalIngredients.text = "$totalCount nguyên liệu"
-        binding.tvUseSoon.text = "$useSoonCount món nên dùng sớm"
+        binding.tvTotalIngredients.text = getString(R.string.fridge_total, totalCount)
+        binding.tvUseSoon.text = getString(R.string.fridge_use_soon, useSoonCount)
 
         val filtered = if (selectedCategory == null) {
             entities
@@ -105,28 +117,31 @@ class FridgeFragment : Fragment(R.layout.fragment_fridge) {
 
         when {
             entities.isEmpty() -> {
-                stateLayout.setEmptyText(
-                    "Tủ lạnh đang trống",
-                    "Hãy bấm \"Thêm nguyên liệu\" để lưu thực phẩm vào tủ lạnh"
+                stateLayout?.setEmptyText(
+                    getString(R.string.fridge_empty_title),
+                    getString(R.string.fridge_empty_message)
                 )
-                stateLayout.render(UiState.EMPTY)
+                stateLayout?.render(UiState.EMPTY)
             }
             uiList.isEmpty() -> {
-                stateLayout.setEmptyText(
-                    "Không có nguyên liệu trong danh mục này",
-                    "Thử chọn danh mục khác hoặc thêm nguyên liệu mới"
+                stateLayout?.setEmptyText(
+                    getString(R.string.fridge_category_empty_title),
+                    getString(R.string.fridge_category_empty_message)
                 )
-                stateLayout.render(UiState.EMPTY)
+                stateLayout?.render(UiState.EMPTY)
             }
             else -> {
-                stateLayout.render(UiState.CONTENT)
+                stateLayout?.render(UiState.CONTENT)
             }
         }
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
+        binding.chipGroupCategory.setOnCheckedStateChangeListener(null)
+        binding.rvIngredients.adapter = null
+        stateLayout = null
         _binding = null
+        super.onDestroyView()
     }
 
     private fun navigateToIngredientDetail(id: Long) {

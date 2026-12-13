@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -17,12 +16,13 @@ import com.ute.cuuhotulanh.ui.FavoritesFragment
 import com.ute.cuuhotulanh.ui.fridge.FridgeFragment
 import com.ute.cuuhotulanh.ui.home.HomeFragment
 import com.ute.cuuhotulanh.util.ExpiryNotifier
-import com.ute.cuuhotulanh.util.toast
 import com.ute.cuuhotulanh.worker.ExpiryScheduler
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var currentTab = R.id.nav_home
+    private var syncingTab = false
 
     /**
      * Trình xin quyền POST_NOTIFICATIONS trên Android 13+ (TC-F19-02).
@@ -43,18 +43,13 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        currentTab = savedInstanceState?.getInt("current_tab", R.id.nav_home) ?: R.id.nav_home
+        supportFragmentManager.addOnBackStackChangedListener { syncSelectedTab() }
         binding.bottomNav.setOnItemSelectedListener { item ->
-            supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-            when (item.itemId) {
-                R.id.nav_home -> showFragment(HomeFragment())
-                R.id.nav_fridge -> showFragment(FridgeFragment())
-                R.id.nav_favorite -> showFragment(FavoritesFragment())
-                else -> return@setOnItemSelectedListener false
-            }
-            true
+            if (syncingTab) true else selectTab(item.itemId)
         }
-
-        setupDebugExpiryTrigger()
+        binding.bottomNav.setOnItemReselectedListener { item -> selectTab(item.itemId) }
+        syncSelectedTab()
 
         val openedFromNotification = handleOpenTabIntent(intent)
         if (savedInstanceState == null && !openedFromNotification) {
@@ -80,13 +75,10 @@ class MainActivity : AppCompatActivity() {
         val tabMenuId = resolveTabMenuId(openTab) ?: return false
 
         targetIntent?.removeExtra(ExpiryNotifier.EXTRA_OPEN_TAB)
-        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-
-        if (binding.bottomNav.selectedItemId == tabMenuId) {
-            showFragment(FridgeFragment())
-        } else {
-            binding.bottomNav.selectedItemId = tabMenuId
-        }
+        selectTab(tabMenuId)
+        syncingTab = true
+        binding.bottomNav.selectedItemId = tabMenuId
+        syncingTab = false
         return true
     }
 
@@ -98,16 +90,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Chế độ debug: nhấn giữ tab "Tủ lạnh" để chạy ngay OneTimeWorkRequest kiểm tra hết hạn.
-     */
-    private fun setupDebugExpiryTrigger() {
-        if (!BuildConfig.DEBUG) return
-        binding.bottomNav.findViewById<View>(R.id.nav_fridge)?.setOnLongClickListener {
-            ExpiryScheduler.runNowForDebug(this, forceNotify = true)
-            toast("Đang kiểm tra nguyên liệu sắp hết hạn (Debug)...")
-            true
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("current_tab", currentTab)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun selectTab(tab: Int): Boolean {
+        val fragment = when (tab) {
+            R.id.nav_home -> HomeFragment()
+            R.id.nav_fridge -> FridgeFragment()
+            R.id.nav_favorite -> FavoritesFragment()
+            else -> return false
         }
+        val manager = supportFragmentManager
+        if (tab == currentTab && manager.backStackEntryCount == 0 &&
+            manager.findFragmentById(R.id.fragment_container)?.javaClass == fragment.javaClass) return true
+        manager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        currentTab = tab
+        showFragment(fragment)
+        return true
+    }
+
+    private fun syncSelectedTab() {
+        when (supportFragmentManager.findFragmentById(R.id.fragment_container)) {
+            is HomeFragment -> currentTab = R.id.nav_home
+            is FridgeFragment -> currentTab = R.id.nav_fridge
+            is FavoritesFragment -> currentTab = R.id.nav_favorite
+        }
+        syncingTab = true
+        binding.bottomNav.selectedItemId = currentTab
+        syncingTab = false
     }
 
     private fun showFragment(fragment: Fragment) {
