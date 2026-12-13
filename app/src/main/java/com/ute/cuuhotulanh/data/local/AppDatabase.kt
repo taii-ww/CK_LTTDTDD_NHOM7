@@ -47,6 +47,8 @@ abstract class AppDatabase : RoomDatabase() {
                     "cuu_ho_tu_lanh.db"
                 )
                     .addMigrations(MIGRATION_2_3)
+                    // Dữ liệu v1 là bản phát triển sớm nên chấp nhận xóa.
+                    .fallbackToDestructiveMigrationFrom(true, 1)
                     .build()
                 INSTANCE = instance
                 instance
