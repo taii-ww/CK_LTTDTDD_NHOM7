@@ -40,6 +40,17 @@ class IngredientTranslatorTest {
 
     private val translator = IngredientTranslator(sampleDictionary)
 
+    @Test fun normalizeAccentAndCaseForLookup() {
+        val lookup = IngredientTranslator(mapOf("trung" to "egg", "tao" to "apple", "dau" to "bean"))
+        assertEquals("trung", lookup.normalize("  TRỨNG  "))
+        assertEquals("tao", lookup.normalize(" TáO "))
+        assertEquals("dau", lookup.normalize(" ĐẬU "))
+        assertEquals("ot chuong do", lookup.normalize("ỚT CHUÔNG ĐỎ"))
+        assertEquals("egg", lookup.translate("TrỨnG"))
+        assertEquals("apple", lookup.translate(" TÁO "))
+        assertNull(lookup.translate("ớt chuông đỏ"))
+    }
+
     // --- TC-F21-01: Chuẩn hóa bỏ dấu tiếng Việt, đ -> d, viết thường, gom khoảng trắng ---
 
     @Test

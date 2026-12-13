@@ -151,7 +151,7 @@ class CameraScanController(private val context: Context) {
         if (BuildConfig.DEBUG) Log.d("ScanLabels", labels.joinToString(", ") { "${it.text}:${it.confidence}" })
         val translator = IngredientDictionaryProvider.get(context)
         val names = mapLabelsToIngredients(labels.map { it.text to it.confidence }, toVietnamese = translator::toVietnamese)
-        return names.map { ScanResult(it, null) } to labels.map { it.text }
+        return names.map { ScanResult(it, null, translator.translate(it).orEmpty()) } to labels.map { it.text }
     }
 
     fun close() {
