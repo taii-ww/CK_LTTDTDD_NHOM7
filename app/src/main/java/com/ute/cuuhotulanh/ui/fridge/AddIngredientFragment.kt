@@ -3,9 +3,11 @@ package com.ute.cuuhotulanh.ui.fridge
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -13,89 +15,94 @@ import com.google.android.material.button.MaterialButton
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.data.local.IngredientEntity
 import com.ute.cuuhotulanh.databinding.FragmentAddIngredientBinding
+import com.ute.cuuhotulanh.util.IngredientParser
 import com.ute.cuuhotulanh.util.IngredientTranslator
+import com.ute.cuuhotulanh.util.IngredientUnit
+import com.ute.cuuhotulanh.util.ValidationMode
+import com.ute.cuuhotulanh.util.Validators
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.Locale
 
 class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
+    private var _binding: FragmentAddIngredientBinding? = null
+    private val binding get() = _binding!!
+
     private var selectedCategory: String = "Rau củ"
-    private lateinit var binding: FragmentAddIngredientBinding
     private var editingIngredientId: Long = -1L
     private var existingIngredient: IngredientEntity? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding = FragmentAddIngredientBinding.bind(view)
+        _binding = FragmentAddIngredientBinding.bind(view)
+
         val viewModel = ViewModelProvider(requireActivity())[FridgeViewModel::class.java]
         editingIngredientId = arguments?.getLong("ingredient_id", -1L) ?: -1L
+        val isEditMode = editingIngredientId != -1L
+
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
-        val units = listOf("Quả", "Gram", "Kg", "Lít", "Hộp", "Bó")
-
+        val units = IngredientUnit.displayNames()
         val adapter =
             ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, units)
-
         binding.autoUnit.setAdapter(adapter)
-        binding.autoUnit.setText("Quả", false)
+        binding.autoUnit.setText(IngredientUnit.QUA.displayName, false)
 
-        val calendar = Calendar.getInstance()
-        binding.etExpiryDate.setOnClickListener {
-            val year = calendar.get(Calendar.YEAR)
-            val month = calendar.get(Calendar.MONTH)
-            val day = calendar.get(Calendar.DAY_OF_MONTH)
-
-            DatePickerDialog(
-                requireContext(),
-                { _, selectedYear, selectedMonth, selectedDay ->
-                    val formatted = "$selectedDay/${selectedMonth + 1}/$selectedYear"
-                    binding.etExpiryDate.setText(formatted)
-                },
-                year, month, day
-            ).show()
-        }
+        setupQuickInput()
+        setupErrorClearListeners()
+        setupDatePicker(isEditMode)
 
         val categoryButtons = listOf(
-            R.id.btnCategoryVegetable to "Rau củ",
-            R.id.btnCategoryMeat to "Thịt",
-            R.id.btnCategoryWater to "Nước",
-            R.id.btnCategoryEgg to "Trứng",
-            R.id.btnCategoryFruit to "Trái cây",
-            R.id.btnCategoryFish to "Cá",
-            R.id.btnCategoryDry to "Đồ khô",
-            R.id.btnCategoryOther to "Khác"
+            binding.btnCategoryVegetable to "Rau củ",
+            binding.btnCategoryMeat to "Thịt",
+            binding.btnCategoryWater to "Nước",
+            binding.btnCategoryEgg to "Trứng",
+            binding.btnCategoryFruit to "Trái cây",
+            binding.btnCategoryFish to "Cá",
+            binding.btnCategoryDry to "Đồ khô",
+            binding.btnCategoryOther to "Khác"
         )
 
-        categoryButtons.forEach { (buttonId, categoryName) ->
-            val button = view.findViewById<MaterialButton>(buttonId)
+        categoryButtons.forEach { (button, categoryName) ->
             button.setOnClickListener {
                 selectedCategory = categoryName
-                updateCategorySelection(view, categoryButtons)
+                updateCategorySelection(categoryButtons)
             }
         }
-        updateCategorySelection(view, categoryButtons)
-        if (editingIngredientId != -1L) {
+        updateCategorySelection(categoryButtons)
+
+        if (isEditMode) {
+            binding.tvTitle.text = "Chỉnh sửa nguyên liệu"
             binding.btnSaveIngredient.text = "Cập nhật nguyên liệu"
             binding.btnDeleteIngredient.visibility = View.VISIBLE
             viewLifecycleOwner.lifecycleScope.launch {
                 val item = viewModel.getIngredientById(editingIngredientId)
-                if (item != null) {
+                if (item != null && _binding != null) {
                     existingIngredient = item
                     binding.etIngredientName.setText(item.NameVi)
-                    binding.etQuantity.setText(item.quantity.toString())
+                    binding.etQuantity.setText(formatQuantityForInput(item.quantity))
                     binding.autoUnit.setText(item.unit, false)
-                    binding.etExpiryDate.setText(item.expiryDate)
-                    binding.etNote.setText(item.note)
+                    val formattedExpiry = item.expiryDate
+                        ?.let { Validators.parseFlexibleDate(it)?.format() ?: it }
+                        .orEmpty()
+                    binding.etExpiryDate.setText(formattedExpiry)
+                    binding.etNote.setText(item.note.orEmpty())
                     selectedCategory = item.category
-                    updateCategorySelection(view, categoryButtons)
+                    updateCategorySelection(categoryButtons)
                 }
             }
         }
+
         binding.btnDeleteIngredient.setOnClickListener {
             viewLifecycleOwner.lifecycleScope.launch {
                 viewModel.DeleteIngredientById(editingIngredientId)
-                parentFragmentManager.popBackStack()
+                if (isAdded) {
+                    parentFragmentManager.popBackStack()
+                }
             }
         }
+
         binding.btnSaveIngredient.setOnClickListener {
             val name = binding.etIngredientName.text?.toString()?.trim().orEmpty()
             val quantity = binding.etQuantity.text?.toString()?.trim().orEmpty()
@@ -103,27 +110,30 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             val expiry = binding.etExpiryDate.text?.toString()?.trim().orEmpty()
             val note = binding.etNote.text?.toString()?.trim().orEmpty()
 
+            val mode = if (isEditMode) ValidationMode.EDIT else ValidationMode.ADD
+            val validationResult = Validators.validateIngredientForm(
+                name = name,
+                quantity = quantity,
+                date = expiry,
+                mode = mode,
+                originalDate = existingIngredient?.expiryDate
+            )
 
-            if (name.isBlank() || quantity.isBlank() || unit.isBlank() || expiry.isBlank()) {
-                Toast.makeText(
-                    requireContext(),
-                    "Vui lòng nhập đầy đủ thông tin",
-                    Toast.LENGTH_SHORT
-                ).show()
+            binding.tilIngredientName.error = validationResult.nameError
+            binding.tilQuantity.error = validationResult.qtyError
+            binding.tilExpiryDate.error = validationResult.dateError
+            binding.tilUnit.error = if (unit.isBlank()) "Vui lòng chọn đơn vị" else null
+
+            if (!validationResult.isValid || unit.isBlank()) {
                 return@setOnClickListener
             }
 
-            val quantityValue = quantity.toDoubleOrNull()
-            if (quantityValue == null || quantityValue <= 0) {
-                Toast.makeText(requireContext(), "Số lượng phải lớn hơn 0", Toast.LENGTH_SHORT)
-                    .show()
-                return@setOnClickListener
-            }
-
-            val normalizedId = name.trim().lowercase().replace(Regex("\\s+"), "_")
+            val quantityValue = quantity.toDouble()
+            val normalizedId = name.lowercase(Locale.ROOT).replace(Regex("\\s+"), "_")
             binding.btnSaveIngredient.isEnabled = false
+
             viewLifecycleOwner.lifecycleScope.launch {
-                if (editingIngredientId == -1L) {
+                if (!isEditMode) {
                     val entity = IngredientEntity(
                         ingredientId = normalizedId,
                         NameVi = name,
@@ -138,7 +148,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     viewModel.addIngredient(
                         ingredient = entity,
                         onSuccess = {
-                            if (!isAdded) return@addIngredient
+                            if (!isAdded || _binding == null) return@addIngredient
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(
                                 requireContext(),
@@ -148,13 +158,18 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                             parentFragmentManager.popBackStack()
                         },
                         onError = { message ->
-                            if (!isAdded) return@addIngredient
+                            if (!isAdded || _binding == null) return@addIngredient
                             binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                         }
                     )
-                }else {
-                    val updatedEntity = existingIngredient!!.copy(
+                } else {
+                    val current = existingIngredient
+                    if (current == null) {
+                        binding.btnSaveIngredient.isEnabled = true
+                        return@launch
+                    }
+                    val updatedEntity = current.copy(
                         ingredientId = normalizedId,
                         NameVi = name,
                         apiName = IngredientTranslator.toApiName(requireContext(), name),
@@ -167,21 +182,109 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     viewModel.updateIngredient(
                         ingredient = updatedEntity,
                         onSuccess = {
+                            if (!isAdded || _binding == null) return@updateIngredient
+                            binding.btnSaveIngredient.isEnabled = true
                             Toast.makeText(requireContext(), "Đã cập nhật: $name", Toast.LENGTH_SHORT).show()
-                            parentFragmentManager.popBackStack()
                             binding.btnDeleteIngredient.visibility = View.GONE
+                            parentFragmentManager.popBackStack()
                         },
-                        onError = { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+                        onError = { message ->
+                            if (!isAdded || _binding == null) return@updateIngredient
+                            binding.btnSaveIngredient.isEnabled = true
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                        }
                     )
                 }
-
             }
         }
     }
 
-    private fun updateCategorySelection(view: View, categoryButtons: List<Pair<Int, String>>) {
-        categoryButtons.forEach { (buttonId, categoryName) ->
-            val button = view.findViewById<MaterialButton>(buttonId)
+    private fun setupQuickInput() {
+        val applyQuickParse = {
+            val rawInput = binding.etQuickInput.text?.toString().orEmpty()
+            val parsed = IngredientParser.parse(rawInput)
+            if (parsed == null) {
+                binding.tilQuickInput.error = "Chưa hiểu định dạng. VD: 3 quả trứng, 350g thịt gà"
+            } else {
+                binding.tilQuickInput.error = null
+                binding.etIngredientName.setText(parsed.name)
+                binding.etQuantity.setText(parsed.formattedQuantity)
+                binding.autoUnit.setText(parsed.unit.displayName, false)
+                binding.tilIngredientName.error = null
+                binding.tilQuantity.error = null
+                binding.tilUnit.error = null
+            }
+        }
+
+        binding.btnParseQuickInput.setOnClickListener { applyQuickParse() }
+        binding.etQuickInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                applyQuickParse()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun setupErrorClearListeners() {
+        binding.etQuickInput.doAfterTextChanged { binding.tilQuickInput.error = null }
+        binding.etIngredientName.doAfterTextChanged { binding.tilIngredientName.error = null }
+        binding.etQuantity.doAfterTextChanged { binding.tilQuantity.error = null }
+        binding.autoUnit.doAfterTextChanged { binding.tilUnit.error = null }
+        binding.etExpiryDate.doAfterTextChanged { binding.tilExpiryDate.error = null }
+    }
+
+    private fun setupDatePicker(isEditMode: Boolean) {
+        val openPicker = {
+            val existingDate = Validators.parseFlexibleDate(
+                binding.etExpiryDate.text?.toString().orEmpty()
+            )
+            val calendar = Calendar.getInstance()
+            val initialYear = existingDate?.year ?: calendar.get(Calendar.YEAR)
+            val initialMonth = (existingDate?.month?.minus(1)) ?: calendar.get(Calendar.MONTH)
+            val initialDay = existingDate?.day ?: calendar.get(Calendar.DAY_OF_MONTH)
+
+            val dialog = DatePickerDialog(
+                requireContext(),
+                { _, selectedYear, selectedMonth, selectedDay ->
+                    val formatted = String.format(
+                        Locale.US,
+                        "%02d/%02d/%04d",
+                        selectedDay,
+                        selectedMonth + 1,
+                        selectedYear
+                    )
+                    binding.etExpiryDate.setText(formatted)
+                    binding.tilExpiryDate.error = null
+                },
+                initialYear,
+                initialMonth,
+                initialDay
+            )
+
+            if (!isEditMode) {
+                val todayStart = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                dialog.datePicker.minDate = todayStart.timeInMillis
+            }
+
+            dialog.show()
+        }
+
+        binding.etExpiryDate.setOnClickListener { openPicker() }
+        binding.tilExpiryDate.setEndIconOnClickListener { openPicker() }
+    }
+
+    private fun formatQuantityForInput(value: Double): String =
+        if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
+
+    private fun updateCategorySelection(categoryButtons: List<Pair<MaterialButton, String>>) {
+        categoryButtons.forEach { (button, categoryName) ->
             val isSelected = categoryName == selectedCategory
 
             button.isSelected = isSelected
@@ -204,5 +307,10 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             )
             button.strokeColor = ContextCompat.getColorStateList(requireContext(), R.color.gray_light)
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
