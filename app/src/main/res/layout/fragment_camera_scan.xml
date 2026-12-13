@@ -59,6 +59,13 @@
         android:id="@+id/btnAdd"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Thêm"
+        android:text="Thêm vào tìm món"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnAddToFridge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Thêm vào tủ lạnh"
         android:visibility="gone" />
 </LinearLayout>

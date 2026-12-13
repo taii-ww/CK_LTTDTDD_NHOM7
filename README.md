@@ -149,7 +149,7 @@ Trong bản debug, lọc Logcat theo `tag:OkHttp`, tìm các header `x-api-quota
 
 ## Quét camera
 
-CameraX cần quyền CAMERA; ảnh chỉ xử lý trong RAM và được gửi tới Google Gemini qua REST để nhận diện (model xem trong `GeminiConfig`). ML Kit Image Labeling đóng gói sẵn làm dự phòng khi Gemini không dùng được. Chọn nhãn để thêm chip ở Trang chủ; hạn sử dụng chỉ hiển thị, chưa lưu vào tủ.
+CameraX cần quyền CAMERA; ảnh chỉ xử lý trong RAM và được gửi tới Google Gemini qua REST để nhận diện (model xem trong `GeminiConfig`). ML Kit Image Labeling đóng gói sẵn làm dự phòng khi Gemini không dùng được. Tên tiếng Việt ưu tiên bản có dấu từ Gemini. Chọn nhãn để thêm chip ở Trang chủ hoặc thêm vào tủ lạnh; hạn sử dụng đọc được và hợp lệ được lưu vào tủ, không rõ thì để trống.
 
 Lấy key tại Google AI Studio và cấu hình `GEMINI_KEY` trong `local.properties` (không commit file này). Gói Free có giới hạn lượt/ngày. Key được đóng vào APK và có thể bị trích xuất, chỉ dùng cách này cho đồ án. Kiểm thử bằng điện thoại thật.
 
