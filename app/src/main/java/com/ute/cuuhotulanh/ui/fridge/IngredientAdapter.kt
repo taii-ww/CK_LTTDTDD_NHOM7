@@ -33,7 +33,7 @@ class IngredientAdapter(private var ingredients: List<Ingredient> = emptyList(),
 
         holder.ivIcon.setImageResource(ingredient.imageRes)
         holder.tvName.text = ingredient.name
-        holder.tvMeta.text = "${ingredient.quantity} ${ingredient.unit} · ${ingredient.expiry}"
+        holder.tvMeta.text = "${ingredient.formattedQuantity} ${ingredient.unit} · ${ingredient.expiry}"
         holder.itemView.setOnClickListener {
             onItemClick(ingredient)
         }

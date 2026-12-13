@@ -7,5 +7,6 @@ data class Ingredient(
     val unit: String,
     val expiry: String,
     val shouldUseSoon: Boolean = false,
-    val imageRes: Int
+    val imageRes: Int,
+    val formattedQuantity: String = quantity.toString()
 )
