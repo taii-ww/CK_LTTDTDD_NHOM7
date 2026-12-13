@@ -177,7 +177,7 @@
                     android:layout_height="32dp"
                     android:background="@color/divider_light" />
 
-                <!-- API không cung cấp độ khó. -->
+                <!-- Ẩn độ khó vì tài liệu không có quy tắc tính. -->
                 <LinearLayout
                     android:visibility="gone"
                     android:layout_width="0dp"
@@ -212,7 +212,6 @@
                             android:id="@+id/tvInfoDifficulty"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/detail_recipe_detail_text_9"
                             android:textColor="@color/dark"
                             android:textSize="12sp"
                             android:textStyle="bold" />
