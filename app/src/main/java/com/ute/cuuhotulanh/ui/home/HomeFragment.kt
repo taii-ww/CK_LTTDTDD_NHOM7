@@ -22,6 +22,7 @@ import com.ute.cuuhotulanh.ui.fridge.AddIngredientFragment
 import com.ute.cuuhotulanh.ui.fridge.FridgeViewModel
 import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.IngredientTranslator
+import com.ute.cuuhotulanh.util.ScanResult
 import com.ute.cuuhotulanh.util.toast
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -193,7 +194,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 .commit()
         }
         binding.addIngredientsToFridge.setOnClickListener {
-            navigateToAddIngredient()
+            val chips = homeViewModel.getCurrentChips()
+            if (chips.isEmpty()) {
+                navigateToAddIngredient()
+            } else {
+                binding.addIngredientsToFridge.isEnabled = false
+                fridgeViewModel.addQuickIngredients(chips.map { ScanResult(it, null, "") }, { count ->
+                    if (_binding != null) {
+                        binding.addIngredientsToFridge.isEnabled = true
+                        requireContext().toast("Đã thêm $count nguyên liệu vào tủ lạnh")
+                    }
+                }, { message ->
+                    if (_binding != null) {
+                        binding.addIngredientsToFridge.isEnabled = true
+                        requireContext().toast(message)
+                    }
+                })
+            }
         }
 
         binding.btnSearch.setOnClickListener {
