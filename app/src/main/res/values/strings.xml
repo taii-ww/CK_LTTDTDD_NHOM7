@@ -2,7 +2,8 @@
     <string name="app_name">CuuHoTuLanh</string>
     <string name="back">Quay lại</string>
     <string name="ingredient_icon">Biểu tượng nguyên liệu</string>
-
-
-
+    <string name="delete_ingredient_confirm_title">Xác nhận xóa</string>
+    <string name="delete_ingredient_confirm_message">Bạn có chắc chắn muốn xóa nguyên liệu này khỏi tủ lạnh?</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_delete">Xóa</string>
 </resources>

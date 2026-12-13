@@ -77,7 +77,13 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
     fun updateIngredient(ingredient: IngredientEntity, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                repository.updateIngredient(ingredient)
+                val updatedRows = repository.updateIngredient(ingredient)
+                if (updatedRows <= 0) {
+                    withContext(Dispatchers.Main) {
+                        onError("Không thể cập nhật: nguyên liệu không còn tồn tại")
+                    }
+                    return@launch
+                }
                 withContext(Dispatchers.Main) {
                     onSuccess()
                 }
@@ -103,6 +109,27 @@ class FridgeViewModel(application: Application) : AndroidViewModel(application) 
                 repository.deleteIngredientById(id)
             } catch (e: Exception) {
                 null
+            }
+        }
+    }
+
+    fun deleteIngredientById(id: Long, onSuccess: () -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val deletedRows = repository.deleteIngredientById(id)
+                if (deletedRows == 1) {
+                    withContext(Dispatchers.Main) {
+                        onSuccess()
+                    }
+                } else {
+                    withContext(Dispatchers.Main) {
+                        onError("Không thể xóa: nguyên liệu không còn tồn tại")
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onError(e.message ?: "Không thể xóa nguyên liệu")
+                }
             }
         }
     }

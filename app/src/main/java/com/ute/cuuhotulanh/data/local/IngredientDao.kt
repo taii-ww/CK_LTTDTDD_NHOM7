@@ -116,6 +116,37 @@ interface IngredientDao {
         return primary.id
     }
 
+    @Transaction
+    suspend fun updateIngredientSafely(ingredient: IngredientEntity): Int {
+        val normalizedId = normalizeIngredientId(ingredient.ingredientId)
+        val normalizedUnit = normalizeUnit(ingredient.unit)
+        if (normalizedId.isBlank() || normalizedUnit.isBlank()) return 0
+        if (!ingredient.quantity.isFinite() || ingredient.quantity <= 0.0) return 0
+
+        val conflicts = getByNormalizedIngredientAndUnit(
+            normalizedIngredientId = normalizedId,
+            normalizedUnit = normalizedUnit.lowercase(Locale.ROOT)
+        ).filter { it.id != ingredient.id }
+
+        if (conflicts.isNotEmpty()) {
+            throw IllegalStateException(
+                "Nguyên liệu \"${ingredient.NameVi.trim()}\" ($normalizedUnit) đã tồn tại trong tủ lạnh"
+            )
+        }
+
+        val normalizedEntity = ingredient.copy(
+            ingredientId = normalizedId,
+            NameVi = ingredient.NameVi.trim(),
+            apiName = ingredient.apiName.trim(),
+            category = ingredient.category.trim(),
+            unit = normalizedUnit,
+            expiryDate = pickEarliestValidExpiryDate(listOf(ingredient.expiryDate)),
+            note = ingredient.note?.trim()?.takeIf { it.isNotEmpty() },
+            updatedAt = System.currentTimeMillis()
+        )
+        return updateIngredient(normalizedEntity)
+    }
+
     companion object {
         internal fun normalizeIngredientId(raw: String): String =
             raw.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), "_")

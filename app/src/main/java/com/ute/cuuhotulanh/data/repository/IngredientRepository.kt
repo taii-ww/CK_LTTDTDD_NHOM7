@@ -47,14 +47,28 @@ class IngredientRepository(private val ingredientDao: IngredientDao) {
         require(ingredient.quantity.isFinite() && ingredient.quantity > 0) {
             "Số lượng phải lớn hơn 0"
         }
+        val normalizedId = IngredientDao.normalizeIngredientId(ingredient.ingredientId)
+        val normalizedUnit = IngredientDao.normalizeUnit(ingredient.unit)
+        require(normalizedId.isNotBlank()) {
+            "Mã nguyên liệu không được để trống"
+        }
+        require(normalizedUnit.isNotBlank()) {
+            "Đơn vị không được để trống"
+        }
+        val normalizedIngredient = ingredient.copy(
+            ingredientId = normalizedId,
+            NameVi = ingredient.NameVi.trim(),
+            apiName = ingredient.apiName.trim(),
+            category = ingredient.category.trim(),
+            unit = normalizedUnit
+        )
         return withContext(Dispatchers.IO) {
-            ingredientDao.updateIngredient(
-                ingredient.copy(updatedAt = System.currentTimeMillis())
-            )
+            ingredientDao.updateIngredientSafely(normalizedIngredient)
         }
     }
 
     suspend fun deleteIngredientById(id: Long): Int {
+        if (id <= 0L) return 0
         return withContext(Dispatchers.IO) {
             ingredientDao.deleteIngredientById(id)
         }

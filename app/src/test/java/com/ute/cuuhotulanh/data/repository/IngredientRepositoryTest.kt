@@ -191,4 +191,71 @@ class IngredientRepositoryTest {
             IngredientRepository(FakeIngredientDao()).addIngredient(entity(quantity = 0.0))
         }
     }
+
+    @Test
+    fun updateIngredient_preservesIdAndCreatedAtAndUpdatesFields() = runBlocking {
+        val dao = FakeIngredientDao(
+            listOf(entity(id = 10L, ingredientId = "trung_ga", unit = "Quả", quantity = 3.0, expiryDate = "10/12/2026"))
+        )
+        val repo = IngredientRepository(dao)
+
+        val updated = dao.items.single().copy(
+            quantity = 5.0,
+            unit = "Hộp",
+            note = "Ngăn mát"
+        )
+        val rows = repo.updateIngredient(updated)
+
+        assertEquals(1, rows)
+        val saved = dao.items.single()
+        assertEquals(10L, saved.id)
+        assertEquals(100L, saved.createdAt)
+        assertEquals(5.0, saved.quantity, 0.0001)
+        assertEquals("Hộp", saved.unit)
+        assertEquals("Ngăn mát", saved.note)
+        assertTrue(saved.updatedAt > 100L)
+    }
+
+    @Test
+    fun updateIngredient_nonExistentId_returnsZeroRows() = runBlocking {
+        val dao = FakeIngredientDao(emptyList())
+        val repo = IngredientRepository(dao)
+
+        val rows = repo.updateIngredient(entity(id = 99L, quantity = 5.0))
+        assertEquals(0, rows)
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun updateIngredient_conflictsWithAnotherSameIngredientAndUnit_throwsConflict() {
+        runBlocking {
+            val dao = FakeIngredientDao(
+                listOf(
+                    entity(id = 1L, ingredientId = "trung_ga", nameVi = "Trứng gà", unit = "Quả", quantity = 3.0),
+                    entity(id = 2L, ingredientId = "ca_chua", nameVi = "Cà chua", unit = "Quả", quantity = 2.0)
+                )
+            )
+            val repo = IngredientRepository(dao)
+
+            val editedRow2 = dao.items[1].copy(
+                ingredientId = "trung_ga",
+                NameVi = "Trứng gà",
+                unit = "Quả"
+            )
+            repo.updateIngredient(editedRow2)
+        }
+    }
+
+    @Test
+    fun deleteIngredientById_existingReturnsOne_nonExistentReturnsZero() = runBlocking {
+        val dao = FakeIngredientDao(listOf(entity(id = 7L)))
+        val repo = IngredientRepository(dao)
+
+        assertEquals(0, repo.deleteIngredientById(-1L))
+        assertEquals(0, repo.deleteIngredientById(999L))
+        assertEquals(1, dao.items.size)
+
+        assertEquals(1, repo.deleteIngredientById(7L))
+        assertEquals(0, dao.items.size)
+        assertEquals(0, repo.deleteIngredientById(7L))
+    }
 }

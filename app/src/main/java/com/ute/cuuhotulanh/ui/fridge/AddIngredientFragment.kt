@@ -35,6 +35,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
     private var selectedCategory: String = "Rau củ"
     private var editingIngredientId: Long = -1L
     private var existingIngredient: IngredientEntity? = null
+    private var isLoadingExisting: Boolean = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -79,21 +80,34 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             binding.tvTitle.text = "Chỉnh sửa nguyên liệu"
             binding.btnSaveIngredient.text = "Cập nhật nguyên liệu"
             binding.btnDeleteIngredient.visibility = View.VISIBLE
+            isLoadingExisting = true
+            binding.btnSaveIngredient.isEnabled = false
             viewLifecycleOwner.lifecycleScope.launch {
                 val item = viewModel.getIngredientById(editingIngredientId)
-                if (item != null && _binding != null) {
-                    existingIngredient = item
-                    binding.etIngredientName.setText(item.NameVi)
-                    binding.etQuantity.setText(formatQuantityForInput(item.quantity))
-                    binding.autoUnit.setText(item.unit, false)
-                    val formattedExpiry = item.expiryDate
-                        ?.let { Validators.parseFlexibleDate(it)?.format() ?: it }
-                        .orEmpty()
-                    binding.etExpiryDate.setText(formattedExpiry)
-                    binding.etNote.setText(item.note.orEmpty())
-                    selectedCategory = item.category
-                    updateCategorySelection(categoryButtons)
+                if (!isAdded || _binding == null) return@launch
+                isLoadingExisting = false
+                if (item == null) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Không tìm thấy nguyên liệu cần chỉnh sửa",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    parentFragmentManager.popBackStack()
+                    return@launch
                 }
+                existingIngredient = item
+                binding.etIngredientName.setText(item.NameVi)
+                binding.etQuantity.setText(formatQuantityForInput(item.quantity))
+                binding.autoUnit.setText(item.unit, false)
+                val formattedExpiry = item.expiryDate
+                    ?.let { Validators.parseFlexibleDate(it)?.format() ?: it }
+                    .orEmpty()
+                binding.etExpiryDate.setText(formattedExpiry)
+                binding.etNote.setText(item.note.orEmpty())
+                selectedCategory = categoryButtons.map { it.second }
+                    .firstOrNull { it == item.category } ?: "Rau củ"
+                updateCategorySelection(categoryButtons)
+                binding.btnSaveIngredient.isEnabled = true
             }
         }
 
@@ -108,6 +122,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
         binding.btnSaveIngredient.setOnClickListener {
             if (!binding.btnSaveIngredient.isEnabled) return@setOnClickListener
+            if (isEditMode && (isLoadingExisting || existingIngredient == null)) return@setOnClickListener
 
             val name = binding.etIngredientName.text?.toString()?.trim().orEmpty()
             val quantity = binding.etQuantity.text?.toString()?.trim().orEmpty()
