@@ -30,7 +30,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
         editingIngredientId = arguments?.getLong("ingredient_id", -1L) ?: -1L
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
-        val units = listOf("Quả", "Gram", "Kg", "Lít", "Hộp", "Bó")
+        val units = listOf("Quả", "Gram", "Kg", "Lít", "Hộp", "Ml")
 
         val adapter =
             ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, units)
