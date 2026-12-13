@@ -22,7 +22,7 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
 
     private var _binding: FragmentRecipeListBinding? = null
     private val binding get() = _binding!!
-    private lateinit var stateLayout: StateLayout
+    private var stateLayout: StateLayout? = null
     private lateinit var viewModel: RecipeListViewModel
     private lateinit var favoriteViewModel: FavoriteViewModel
     private lateinit var adapter: RecipeResultAdapter
@@ -47,16 +47,16 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
         binding.rvRecipes.layoutManager = LinearLayoutManager(requireContext())
         binding.rvRecipes.adapter = adapter
         binding.tvIngredientsSummary.text = when {
-            ingredients.isEmpty() -> "Với nguyên liệu trong tủ lạnh của bạn"
-            ingredients.size <= 3 -> "Với " + ingredients.joinToString(", ")
-            else -> "Với " + ingredients.take(3).joinToString(", ") + ",..."
+            ingredients.isEmpty() -> getString(R.string.list_fridge_ingredients)
+            ingredients.size <= 3 -> getString(R.string.list_with_ingredients, ingredients.joinToString(", "))
+            else -> getString(R.string.list_with_ingredients_more, ingredients.take(3).joinToString(", "))
         }
         stateLayout = StateLayout(view, binding.rvRecipes) {
             viewModel.load(ingredients, force = true)
         }
-        stateLayout.setEmptyText(
-            title = "Chưa tìm thấy món phù hợp",
-            message = "Thử thêm nguyên liệu hoặc bỏ bớt bộ lọc nhé"
+        stateLayout?.setEmptyText(
+            title = getString(R.string.list_empty_title),
+            message = getString(R.string.list_empty_message)
         )
         binding.chipFewIngredients.addOnCheckedChangeListener { _, _ -> applyFilters() }
         binding.chipQuick.addOnCheckedChangeListener { _, _ -> applyFilters() }
@@ -66,14 +66,14 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
                 launch {
                     viewModel.state.collect { state ->
                         when (state) {
-                            RecipeListState.Loading -> stateLayout.render(UiState.LOADING)
+                            RecipeListState.Loading -> stateLayout?.render(UiState.LOADING)
                             RecipeListState.Empty -> {
-                                binding.tvResultCount.text = "Tìm thấy 0 món phù hợp"
-                                stateLayout.render(UiState.EMPTY)
+                                binding.tvResultCount.text = getString(R.string.list_zero)
+                                stateLayout?.render(UiState.EMPTY)
                             }
                             is RecipeListState.Error -> {
-                                stateLayout.setErrorText("Không thể tải món ăn", state.message)
-                                stateLayout.render(UiState.ERROR)
+                                stateLayout?.setErrorText(getString(R.string.list_error), state.message)
+                                stateLayout?.render(UiState.ERROR)
                             }
                             is RecipeListState.Content -> applyFilters()
                         }
@@ -101,8 +101,8 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
         if (binding.chipFewIngredients.isChecked) recipes = recipes.sortedBy { it.ingredientMiss }
 
         adapter.submitRecipes(recipes)
-        binding.tvResultCount.text = "Tìm thấy ${recipes.size} món phù hợp"
-        stateLayout.render(if (recipes.isEmpty()) UiState.EMPTY else UiState.CONTENT)
+        binding.tvResultCount.text = getString(R.string.list_count, recipes.size)
+        stateLayout?.render(if (recipes.isEmpty()) UiState.EMPTY else UiState.CONTENT)
     }
 
     private fun openRecipeDetail(id: Int) {
@@ -115,7 +115,9 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
+        binding.rvRecipes.adapter = null
+        stateLayout = null
         _binding = null
+        super.onDestroyView()
     }
 }

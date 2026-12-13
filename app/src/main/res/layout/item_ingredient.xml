@@ -44,7 +44,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="Trứng gà"
+            android:text="@string/fridge_item_ingredient_text_1"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="@color/gray_dark"
@@ -70,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="3 quả · Còn 5 ngày"
+                android:text="@string/fridge_item_ingredient_text_2"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary"/>
 
@@ -81,7 +81,7 @@
                 android:layout_marginStart="8dp"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
-                android:text="Nên dùng sớm"
+                android:text="@string/fridge_item_ingredient_text_3"
                 android:textSize="10sp"
                 android:textColor="@color/orange"
                 android:background="@drawable/bg_orange_tag"

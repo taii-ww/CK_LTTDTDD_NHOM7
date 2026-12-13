@@ -18,7 +18,7 @@
             android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="@color/green_dark"
-            android:text="Chào buổi sáng"
+            android:text="@string/home_home_text_1"
             android:layout_marginBottom="16dp"/>
 
         <androidx.cardview.widget.CardView
@@ -39,7 +39,7 @@
                     android:id="@+id/Homnayangi"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Hôm nay ăn gì"
+                    android:text="@string/home_home_text_2"
                     android:textColor="@color/gray_dark"
                     android:textSize="20sp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -50,7 +50,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Cho chúng tôi biết tủ lạnh hôm nay có gì"
+                    android:text="@string/home_home_text_3"
                     android:textSize="13sp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/Homnayangi" />
@@ -90,7 +90,7 @@
                         android:layout_height="wrap_content"
                         android:completionThreshold="1"
                         android:dropDownHeight="wrap_content"
-                        android:hint="Tìm nguyên liệu..."
+                        android:hint="@string/home_home_hint_1"
                         android:imeOptions="actionDone"
                         android:inputType="text"
                         android:maxLines="1"
@@ -117,7 +117,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     app:icon="@drawable/ic_add"
-                    android:text="+ Thêm nguyên liệu vào tủ"
+                    android:text="@string/home_home_text_4"
                     android:textColor="@color/green_dark"
                     android:textSize="14sp"
                     android:textStyle="bold"
@@ -129,7 +129,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:backgroundTint="@color/green_light"
-                    android:text="Quét nguyên liệu"
+                    android:text="@string/home_home_text_5"
                     android:textColor="@color/green_dark"
                     android:layout_marginTop="16dp"
                     app:cornerRadius="12dp"
@@ -146,7 +146,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:backgroundTint="@color/green_light"
-                    android:text="Tìm món ăn"
+                    android:text="@string/home_home_text_6"
                     android:textColor="@color/green_dark"
                     android:layout_marginTop="16dp"
                     app:cornerRadius="12dp"
@@ -169,7 +169,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="DÀNH RIÊNG CHO BẠN"
+            android:text="@string/home_home_text_7"
             android:textColor="@color/green_dark"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -182,7 +182,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gợi ý hôm nay"
+                android:text="@string/home_home_text_8"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
@@ -192,7 +192,7 @@
                 android:id="@+id/tvSeeAllSuggestions"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Xem tất cả"
+                android:text="@string/home_home_text_9"
                 android:textColor="@color/green_dark"
                 android:padding="8dp"
                 android:visibility="gone"
@@ -218,7 +218,7 @@
             android:id="@+id/btnRetrySuggestions"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Thử lại"
+            android:text="@string/home_home_text_10"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView

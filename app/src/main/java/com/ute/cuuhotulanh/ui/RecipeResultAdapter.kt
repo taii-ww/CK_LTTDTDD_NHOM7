@@ -1,10 +1,8 @@
 package com.ute.cuuhotulanh.ui
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
+import com.ute.cuuhotulanh.databinding.ItemRecipeResultBinding
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -21,14 +19,14 @@ class RecipeResultAdapter(
     private val onItemClick: (Int) -> Unit = {}
 ) : RecyclerView.Adapter<RecipeResultAdapter.ViewHolder>() {
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val image: ImageView = itemView.findViewById(R.id.imageRecipe)
-        val name: TextView = itemView.findViewById(R.id.tvRecipeName)
-        val time: TextView = itemView.findViewById(R.id.tvTime)
-        val enough: TextView = itemView.findViewById(R.id.tvIngredientStatusEnough)
-        val miss: TextView = itemView.findViewById(R.id.tvIngredientStatusMiss)
-        val cardFavorite: View = itemView.findViewById(R.id.cardFavorite)
-        val ivFavorite: ImageView = itemView.findViewById(R.id.ivFavorite)
+    class ViewHolder(binding: ItemRecipeResultBinding) : RecyclerView.ViewHolder(binding.root) {
+        val image = binding.imageRecipe
+        val name = binding.tvRecipeName
+        val time = binding.tvTime
+        val enough = binding.tvIngredientStatusEnough
+        val miss = binding.tvIngredientStatusMiss
+        val cardFavorite = binding.cardFavorite
+        val ivFavorite = binding.ivFavorite
     }
 
     fun submitRecipes(newRecipes: List<Recipe>) {
@@ -50,9 +48,7 @@ class RecipeResultAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_recipe_result, parent, false)
-        return ViewHolder(view)
+        return ViewHolder(ItemRecipeResultBinding.inflate(LayoutInflater.from(parent.context), parent, false))
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -64,9 +60,10 @@ class RecipeResultAdapter(
             .fallback(R.drawable.img_food)
             .into(holder.image)
         holder.name.text = recipe.name
-        holder.time.text = "${recipe.time} phút"
-        holder.enough.text = "Có ${recipe.ingredientEnough} nguyên liệu"
-        holder.miss.text = "Thiếu ${recipe.ingredientMiss}"
+        val context = holder.itemView.context
+        holder.time.text = context.getString(R.string.list_recipe_time, recipe.time)
+        holder.enough.text = context.getString(R.string.list_recipe_enough, recipe.ingredientEnough)
+        holder.miss.text = context.getString(R.string.list_recipe_missing, recipe.ingredientMiss)
 
         if (showFavorite) {
             holder.cardFavorite.show()
@@ -74,13 +71,13 @@ class RecipeResultAdapter(
             if (isFav) {
                 holder.ivFavorite.setImageResource(R.drawable.ic_heart_red)
                 holder.ivFavorite.clearColorFilter()
-                holder.cardFavorite.contentDescription = "Bỏ ${recipe.name} khỏi yêu thích"
+                holder.cardFavorite.contentDescription = context.getString(R.string.list_remove_favorite, recipe.name)
             } else {
                 holder.ivFavorite.setImageResource(R.drawable.ic_heart_outline)
                 holder.ivFavorite.setColorFilter(
                     ContextCompat.getColor(holder.itemView.context, R.color.gray_dark)
                 )
-                holder.cardFavorite.contentDescription = "Thêm ${recipe.name} vào yêu thích"
+                holder.cardFavorite.contentDescription = context.getString(R.string.list_add_favorite, recipe.name)
             }
             holder.cardFavorite.setOnClickListener { onFavoriteClick(recipe) }
         } else {

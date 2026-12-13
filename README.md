@@ -143,6 +143,8 @@ Mở dự án bằng Android Studio, cấu hình key như trên, đồng bộ Gr
 
 Luồng dữ liệu: Fragment → ViewModel → Repository → Room/API. Mã nguồn gồm `data/remote` (Retrofit, DTO), `data/repository`, `data/mapper`, `data/local` (Room), `ui`, `util` và `model`.
 
+Trang chủ dùng `HomeViewModel` và `FridgeViewModel` scope Activity để giữ chip và gợi ý khi đổi tab; danh sách tủ lạnh và yêu thích được lưu trong Room.
+
 ### Đo quota gợi ý hôm nay
 
 Trong bản debug, lọc Logcat theo `tag:OkHttp`, tìm các header `x-api-quota-request`, `x-api-quota-used` và `x-api-quota-left`. Chi phí một lần gọi với `number=4`: **___ điểm/lần** (đo trên thiết bị). Cache và việc giữ trạng thái ViewModel giúp tránh gọi lại khi nguyên liệu không đổi; cache mất khi process kết thúc.
@@ -219,10 +221,9 @@ Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API
 | `MainActivity` & `CuuHoTuLanhApp` | Đăng ký lịch định kỳ không trùng lặp, xin quyền `POST_NOTIFICATIONS` qua `ActivityResultContracts.RequestPermission` (từ chối vẫn chạy bình thường, TC-F19-02), xử lý `open_tab = "fridge"` ở cả `onCreate` và `onNewIntent` để tự chuyển sang tab **Tủ lạnh** |
 
 ### Cách test tính năng thông báo hết hạn
-1. **Test nhanh trên thiết bị / máy ảo (bản Debug):**
+1. **Test trên thiết bị / máy ảo:**
    - Mở tab **Tủ lạnh** và thêm ít nhất 1 nguyên liệu có hạn sử dụng trong vòng **3 ngày tới** (hoặc đã quá hạn).
    - Cấp quyền Thông báo khi app hỏi (trên Android 13+).
-   - **Nhấn giữ (long-press) vào tab "Tủ lạnh"** trên thanh điều hướng dưới cùng → ứng dụng kích hoạt ngay `ExpiryScheduler.runNowForDebug(context)` (`OneTimeWorkRequest`, bỏ qua giới hạn `lastNotifiedDay` trong ngày) và hiển thị thông báo ngay lập tức.
    - Bấm vào thông báo trên thanh trạng thái → app tự động mở đúng tab **Tủ lạnh** (`open_tab = "fridge"`).
 2. **Test bằng Unit Test / `TestListenableWorkerBuilder`:**
    - Chạy `.\gradlew.bat testDebugUnitTest` để kiểm tra `ExpiryNotificationTest` (phủ TC-F19-01 → TC-F19-08: dựng nội dung tối đa 3 tên, BR-28 danh sách rỗng không báo, lọc `daysLeft <= 3` gồm quá hạn, chống lặp `lastNotifiedDay`, `initialDelay` tới 08:00 và cấu hình `PeriodicWorkRequest`).

@@ -1,6 +1,7 @@
 package com.ute.cuuhotulanh.ui
 
 import android.app.Application
+import com.ute.cuuhotulanh.R
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ute.cuuhotulanh.data.local.AppDatabase
@@ -56,7 +57,7 @@ class FavoriteViewModel(application: Application) : AndroidViewModel(application
                 .catch { e ->
                     if (e is CancellationException) throw e
                     _favoritesUiState.value = FavoritesUiState.Error(
-                        e.message ?: "Không thể tải danh sách yêu thích"
+                        e.message ?: getApplication<Application>().getString(R.string.favorite_error_title)
                     )
                 }
                 .collect { list ->
@@ -72,7 +73,7 @@ class FavoriteViewModel(application: Application) : AndroidViewModel(application
     val favorites: StateFlow<List<FavoriteRecipeEntity>> = repository.getAllFavorites()
         .catch { e ->
             if (e is CancellationException) throw e
-            _errorMessage.tryEmit(e.message ?: "Không thể tải danh sách yêu thích")
+            _errorMessage.tryEmit(e.message ?: getApplication<Application>().getString(R.string.favorite_error_title))
         }
         .stateIn(
             scope = viewModelScope,
@@ -83,7 +84,7 @@ class FavoriteViewModel(application: Application) : AndroidViewModel(application
     val favoriteIds: StateFlow<Set<Int>> = repository.getFavoriteIds()
         .catch { e ->
             if (e is CancellationException) throw e
-            _errorMessage.tryEmit(e.message ?: "Không thể tải trạng thái yêu thích")
+            _errorMessage.tryEmit(e.message ?: getApplication<Application>().getString(R.string.favorite_status_load_error))
         }
         .stateIn(
             scope = viewModelScope,
@@ -106,12 +107,12 @@ class FavoriteViewModel(application: Application) : AndroidViewModel(application
             try {
                 val removedRows = repository.removeFavorite(recipeId)
                 if (removedRows <= 0) {
-                    _errorMessage.emit("Không tìm thấy món ăn để xóa khỏi yêu thích")
+                    _errorMessage.emit(getApplication<Application>().getString(R.string.favorite_remove_missing))
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _errorMessage.emit(e.message ?: "Không thể xóa món khỏi yêu thích")
+                _errorMessage.emit(e.message ?: getApplication<Application>().getString(R.string.favorite_remove_error))
             }
         }
     }
@@ -123,7 +124,7 @@ class FavoriteViewModel(application: Application) : AndroidViewModel(application
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _errorMessage.emit(e.message ?: "Không thể cập nhật trạng thái yêu thích")
+                _errorMessage.emit(e.message ?: getApplication<Application>().getString(R.string.favorite_update_error))
             }
         }
     }
