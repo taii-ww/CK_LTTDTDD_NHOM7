@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ute.cuuhotulanh.data.repository.RecipeRepository
 import com.ute.cuuhotulanh.model.Recipe
-import com.ute.cuuhotulanh.util.IngredientTranslator
+import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.asRecipeError
 import com.ute.cuuhotulanh.util.foldResult
 import kotlinx.coroutines.CancellationException
@@ -43,7 +43,7 @@ class RecipeListViewModel(application: Application) : AndroidViewModel(applicati
         mutableState.value = RecipeListState.Loading
         loadJob = viewModelScope.launch {
             try {
-                val names = vietnameseNames.map { IngredientTranslator.toApiName(getApplication(), it) }
+                val names = vietnameseNames.map { IngredientDictionaryProvider.toApiName(getApplication(), it) }
                 repository.findRecipes(names, forceRefresh = force).foldResult(
                     onSuccess = { result ->
                         recipes = result

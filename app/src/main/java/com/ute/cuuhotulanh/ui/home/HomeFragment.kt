@@ -1,26 +1,30 @@
 package com.ute.cuuhotulanh.ui.home
 
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.ArrayAdapter
+import android.widget.Filter
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.databinding.FragmentHomeBinding
 import com.ute.cuuhotulanh.model.Recipe
 import com.ute.cuuhotulanh.ui.RecipeDetailFragment
 import com.ute.cuuhotulanh.ui.RecipeListFragment
+import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
+import com.ute.cuuhotulanh.util.IngredientTranslator
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
-    private lateinit var binding: FragmentHomeBinding
+    private var _binding: FragmentHomeBinding? = null
+    private val binding get() = _binding!!
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding = FragmentHomeBinding.bind(view)
         super.onViewCreated(view, savedInstanceState)
+        _binding = FragmentHomeBinding.bind(view)
+
         val listRecipe: List<Recipe> = listOf(
             Recipe(
                 1,
@@ -60,23 +64,34 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         binding.rvSuggestions.adapter = adapter
 
-        setupIngredientInput(view)
+        setupIngredientInput()
         binding.btnSearch.setOnClickListener {
-            navigateToRecipeList(getIngredients(view))
+            navigateToRecipeList(getIngredients())
         }
     }
 
-    private fun setupIngredientInput(view: View) {
+    private fun setupIngredientInput() {
         val inputLayout = binding.textInputLayoutIngredients
-        val editText = binding.editTextIngredients
+        val autoCompleteView = binding.editTextIngredients
         val chipGroup = binding.chipGroupIngredients
 
-        fun addChip() {
-            val name = editText.text?.toString()?.trim().orEmpty()
+        val translator = IngredientDictionaryProvider.get(requireContext())
+        val suggestionAdapter = IngredientSuggestionAdapter(
+            context = requireContext(),
+            translator = translator,
+            maxSuggestions = IngredientTranslator.DEFAULT_SUGGESTION_LIMIT
+        )
+        autoCompleteView.setAdapter(suggestionAdapter)
+
+        fun addChip(rawName: String = autoCompleteView.text?.toString().orEmpty()) {
+            val name = rawName.trim()
             if (name.isEmpty()) return
 
+            val normalizedNew = translator.normalize(name)
             val exists = (0 until chipGroup.childCount).any {
-                (chipGroup.getChildAt(it) as Chip).text.toString().equals(name, ignoreCase = true)
+                val existingText = (chipGroup.getChildAt(it) as Chip).text.toString()
+                existingText.equals(name, ignoreCase = true) ||
+                    (normalizedNew.isNotEmpty() && translator.normalize(existingText) == normalizedNew)
             }
             if (!exists) {
                 val chip = Chip(requireContext()).apply {
@@ -86,12 +101,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 }
                 chipGroup.addView(chip)
             }
-            editText.text?.clear()
+            autoCompleteView.setText("", false)
+            autoCompleteView.dismissDropDown()
+        }
+
+        autoCompleteView.setOnItemClickListener { parent, _, position, _ ->
+            val selected = parent.getItemAtPosition(position) as? String ?: return@setOnItemClickListener
+            addChip(selected)
         }
 
         inputLayout.setEndIconOnClickListener { addChip() }
-        editText.imeOptions = EditorInfo.IME_ACTION_DONE
-        editText.setOnEditorActionListener { _, actionId, _ ->
+        autoCompleteView.imeOptions = EditorInfo.IME_ACTION_DONE
+        autoCompleteView.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 addChip()
                 true
@@ -101,7 +122,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
-    private fun getIngredients(view: View): List<String> {
+    private fun getIngredients(): List<String> {
         val chipGroup = binding.chipGroupIngredients
         return (0 until chipGroup.childCount).map {
             (chipGroup.getChildAt(it) as Chip).text.toString()
@@ -132,5 +153,50 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .replace(R.id.fragment_container, fragment)
             .addToBackStack(null)
             .commit()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    private class IngredientSuggestionAdapter(
+        context: Context,
+        private val translator: IngredientTranslator,
+        private val maxSuggestions: Int = IngredientTranslator.DEFAULT_SUGGESTION_LIMIT
+    ) : ArrayAdapter<String>(context, android.R.layout.simple_dropdown_item_1line, mutableListOf()) {
+
+        private val items = mutableListOf<String>()
+
+        override fun getCount(): Int = items.size
+
+        override fun getItem(position: Int): String? = items.getOrNull(position)
+
+        override fun getFilter(): Filter = object : Filter() {
+            override fun performFiltering(constraint: CharSequence?): FilterResults {
+                val query = constraint?.toString().orEmpty()
+                val matches = translator.suggest(query, maxSuggestions)
+                return FilterResults().apply {
+                    values = matches
+                    count = matches.size
+                }
+            }
+
+            @Suppress("UNCHECKED_CAST")
+            override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
+                items.clear()
+                val matched = results?.values as? List<String>
+                if (!matched.isNullOrEmpty()) {
+                    items.addAll(matched)
+                    notifyDataSetChanged()
+                } else {
+                    notifyDataSetInvalidated()
+                }
+            }
+
+            override fun convertResultToString(resultValue: Any?): CharSequence {
+                return resultValue?.toString().orEmpty()
+            }
+        }
     }
 }

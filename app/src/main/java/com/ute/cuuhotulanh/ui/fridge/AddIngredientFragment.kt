@@ -16,7 +16,7 @@ import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.data.local.IngredientEntity
 import com.ute.cuuhotulanh.databinding.FragmentAddIngredientBinding
 import com.ute.cuuhotulanh.util.IngredientParser
-import com.ute.cuuhotulanh.util.IngredientTranslator
+import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.IngredientUnit
 import com.ute.cuuhotulanh.util.ValidationMode
 import com.ute.cuuhotulanh.util.Validators
@@ -137,7 +137,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     val entity = IngredientEntity(
                         ingredientId = normalizedId,
                         NameVi = name,
-                        apiName = IngredientTranslator.toApiName(requireContext(), name),
+                        apiName = IngredientDictionaryProvider.toApiName(requireContext(), name),
                         category = selectedCategory,
                         quantity = quantityValue,
                         unit = unit,
@@ -172,7 +172,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     val updatedEntity = current.copy(
                         ingredientId = normalizedId,
                         NameVi = name,
-                        apiName = IngredientTranslator.toApiName(requireContext(), name),
+                        apiName = IngredientDictionaryProvider.toApiName(requireContext(), name),
                         category = selectedCategory,
                         quantity = quantityValue,
                         unit = unit,

@@ -164,3 +164,19 @@ Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API
 | `Validators.validateIngredientForm(...): ValidationResult` | Trả `ValidationResult(nameError, qtyError, dateError)` để gắn trực tiếp vào `TextInputLayout.error` |
 | `IngredientParser.parse(input: String): ParsedIngredient?` | Regex tách chuỗi nhập nhanh (`"3 quả trứng"`, `"350g thịt gà"`, `"2 củ hành"`, `"1,5 kg gạo"`) và ánh xạ ký hiệu sang `IngredientUnit` |
 
+## Từ điển Việt–Anh & AutoComplete Trang chủ (`[P2]`)
+
+- File từ điển: `app/src/main/assets/ingredients_vi_en.json` (> 190 nguyên liệu phổ biến, khóa tiếng Việt không dấu đã chuẩn hóa, không trùng lặp).
+- Nạp 1 lần khi khởi động qua `CuuHoTuLanhApp` (`Application.onCreate`) bằng **Gson** và cache trong bộ nhớ tại `IngredientDictionaryProvider`.
+
+| Thành phần | Mô tả |
+|---|---|
+| `IngredientTranslator(dictionary: Map<String, String>)` | Lớp dịch thuần Kotlin, nhận `Map` qua constructor để dễ test |
+| `IngredientTranslator.normalize(name: String): String` | Bỏ dấu tiếng Việt (`đ → d`), chữ thường, gom khoảng trắng, bỏ số lượng và từ chỉ đơn vị / loại (BR-24) |
+| `IngredientTranslator.translate(name: String): String?` | Dịch Việt → Anh; trả `null` nếu không có trong từ điển |
+| `IngredientTranslator.toVietnamese(en: String): String?` | Dịch ngược Anh → Việt từ map ngược |
+| `IngredientTranslator.translateAll(names, onUnknown): List<String>` | Dịch danh sách nguyên liệu, gọi lambda `onUnknown` cho các mục không dịch được |
+| `IngredientTranslator.suggest(query, maxResults = 5): List<String>` | Gợi ý tối đa 5 nguyên liệu khớp tiền tố không dấu cho `AutoComplete` trên `HomeFragment` |
+| `IngredientDictionaryProvider.get(context)` / `toApiName(context, name)` | Lấy instance đã cache trong bộ nhớ; ưu tiên tra từ điển trước khi fallback sang ML Kit |
+
+
