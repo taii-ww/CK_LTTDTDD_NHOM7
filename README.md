@@ -193,5 +193,27 @@ Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API
 | `RecipeFilters.apply(recipes, filters, sortByFewestMissing / sort): List<Recipe>` | Gộp các bộ lọc bằng `filter { r -> filters.all { it(r) } }` và sắp xếp bằng `sortedBy` (BR-07, BR-33) |
 | `RecipeFilters.extractExpiringNames(ingredients, today): Set<String>` | Trích xuất danh sách tên nguyên liệu sắp hết hạn (`<= 3` ngày hoặc quá hạn, BR-08) từ Room `IngredientEntity` |
 
+## Thông báo hết hạn bằng WorkManager (`[P4]`)
+
+| Thành phần | Mô tả |
+|---|---|
+| `ExpiryNotifier` (`util/ExpiryNotifier.kt`) | Tạo `NotificationChannel` ID `expiry_channel` (API 26+), kiểm tra quyền `POST_NOTIFICATIONS` (API 33+) trước khi gọi `notify()`, tạo `PendingIntent` mở `MainActivity` với extra `open_tab = "fridge"` |
+| `ExpiryCheckWorker` (`worker/ExpiryCheckWorker.kt`) | `CoroutineWorker` đọc danh sách nguyên liệu từ Room (`AppDatabase`), lọc các mục `daysLeft <= 3` (kể cả đã quá hạn `< 0`), chống gửi > 1 lần/ngày bằng `lastNotifiedDay` trong `SharedPreferences` (TC-F19-07), dựng nội dung tối đa 3 tên bằng hàm thuần `buildNotificationContent` (rỗng → không gửi, BR-28) |
+| `ExpiryScheduler` (`worker/ExpiryScheduler.kt`) | Lên lịch định kỳ bằng `enqueueUniquePeriodicWork("expiry_check", ExistingPeriodicWorkPolicy.KEEP, ...)` chu kỳ 24 giờ, `initialDelay` hướng tới ~08:00 sáng mỗi ngày (TC-F19-03); có hàm `runNowForDebug(context)` dùng `OneTimeWorkRequest` |
+| `MainActivity` & `CuuHoTuLanhApp` | Đăng ký lịch định kỳ không trùng lặp, xin quyền `POST_NOTIFICATIONS` qua `ActivityResultContracts.RequestPermission` (từ chối vẫn chạy bình thường, TC-F19-02), xử lý `open_tab = "fridge"` ở cả `onCreate` và `onNewIntent` để tự chuyển sang tab **Tủ lạnh** |
+
+### Cách test tính năng thông báo hết hạn
+1. **Test nhanh trên thiết bị / máy ảo (bản Debug):**
+   - Mở tab **Tủ lạnh** và thêm ít nhất 1 nguyên liệu có hạn sử dụng trong vòng **3 ngày tới** (hoặc đã quá hạn).
+   - Cấp quyền Thông báo khi app hỏi (trên Android 13+).
+   - **Nhấn giữ (long-press) vào tab "Tủ lạnh"** trên thanh điều hướng dưới cùng → ứng dụng kích hoạt ngay `ExpiryScheduler.runNowForDebug(context)` (`OneTimeWorkRequest`, bỏ qua giới hạn `lastNotifiedDay` trong ngày) và hiển thị thông báo ngay lập tức.
+   - Bấm vào thông báo trên thanh trạng thái → app tự động mở đúng tab **Tủ lạnh** (`open_tab = "fridge"`).
+2. **Test bằng Unit Test / `TestListenableWorkerBuilder`:**
+   - Chạy `.\gradlew.bat testDebugUnitTest` để kiểm tra `ExpiryNotificationTest` (phủ TC-F19-01 → TC-F19-08: dựng nội dung tối đa 3 tên, BR-28 danh sách rỗng không báo, lọc `daysLeft <= 3` gồm quá hạn, chống lặp `lastNotifiedDay`, `initialDelay` tới 08:00 và cấu hình `PeriodicWorkRequest`).
+   - Có thể dùng `TestListenableWorkerBuilder<ExpiryCheckWorker>(context).build()` trong instrumented/Robolectric test để chạy trực tiếp `doWork()`.
+
+> **Lưu ý kỹ thuật:** Chế độ **Doze** và các cơ chế **tiết kiệm pin (Battery Optimization)** của Android có thể làm tác vụ nền của `WorkManager` bị gom hoặc trì hoãn so với mốc hẹn ~08:00 sáng; điều này là hành vi chuẩn của hệ điều hành nhằm tối ưu thời lượng pin.
+
+
 
 

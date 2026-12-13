@@ -52,6 +52,7 @@ dependencies {
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     val roomVersion = "2.8.5"
+    val workVersion = "2.10.0"
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.cardview)
@@ -59,7 +60,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.legacy.support.v4)
     implementation(libs.material)
+    implementation("androidx.work:work-runtime-ktx:$workVersion")
     testImplementation(libs.junit)
+    testImplementation("androidx.work:work-testing:$workVersion")
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation("androidx.room:room-testing:$roomVersion")
