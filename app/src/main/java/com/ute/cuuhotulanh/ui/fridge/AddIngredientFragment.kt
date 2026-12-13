@@ -6,12 +6,14 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.data.local.IngredientDao
 import com.ute.cuuhotulanh.data.local.IngredientEntity
@@ -36,6 +38,8 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
     private var editingIngredientId: Long = -1L
     private var existingIngredient: IngredientEntity? = null
     private var isLoadingExisting: Boolean = false
+    private var isDeleting: Boolean = false
+    private var deleteConfirmDialog: AlertDialog? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -82,6 +86,7 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
             binding.btnDeleteIngredient.visibility = View.VISIBLE
             isLoadingExisting = true
             binding.btnSaveIngredient.isEnabled = false
+            binding.btnDeleteIngredient.isEnabled = false
             viewLifecycleOwner.lifecycleScope.launch {
                 val item = viewModel.getIngredientById(editingIngredientId)
                 if (!isAdded || _binding == null) return@launch
@@ -108,16 +113,56 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
                     .firstOrNull { it == item.category } ?: "Rau củ"
                 updateCategorySelection(categoryButtons)
                 binding.btnSaveIngredient.isEnabled = true
+                binding.btnDeleteIngredient.isEnabled = true
             }
         }
 
         binding.btnDeleteIngredient.setOnClickListener {
-            viewLifecycleOwner.lifecycleScope.launch {
-                viewModel.DeleteIngredientById(editingIngredientId)
-                if (isAdded) {
-                    parentFragmentManager.popBackStack()
-                }
+            if (!isEditMode || editingIngredientId <= 0L || isLoadingExisting || isDeleting) {
+                return@setOnClickListener
             }
+            if (!binding.btnDeleteIngredient.isEnabled) return@setOnClickListener
+            if (deleteConfirmDialog?.isShowing == true) return@setOnClickListener
+
+            deleteConfirmDialog = MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.delete_ingredient_confirm_title)
+                .setMessage(R.string.delete_ingredient_confirm_message)
+                .setNegativeButton(R.string.action_cancel) { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .setPositiveButton(R.string.action_delete) { _, _ ->
+                    if (!isAdded || _binding == null || isDeleting) return@setPositiveButton
+                    isDeleting = true
+                    binding.btnDeleteIngredient.isEnabled = false
+                    binding.btnSaveIngredient.isEnabled = false
+
+                    val deletedName = existingIngredient?.NameVi
+                    viewModel.deleteIngredientById(
+                        id = editingIngredientId,
+                        onSuccess = {
+                            if (!isAdded || _binding == null) return@deleteIngredientById
+                            isDeleting = false
+                            val msg = if (!deletedName.isNullOrBlank()) {
+                                "Đã xóa: $deletedName"
+                            } else {
+                                "Đã xóa nguyên liệu"
+                            }
+                            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                            parentFragmentManager.popBackStack()
+                        },
+                        onError = { message ->
+                            if (!isAdded || _binding == null) return@deleteIngredientById
+                            isDeleting = false
+                            binding.btnDeleteIngredient.isEnabled = true
+                            binding.btnSaveIngredient.isEnabled = existingIngredient != null
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+                .setOnDismissListener {
+                    deleteConfirmDialog = null
+                }
+                .show()
         }
 
         binding.btnSaveIngredient.setOnClickListener {
@@ -349,6 +394,8 @@ class AddIngredientFragment : Fragment(R.layout.fragment_add_ingredient) {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        deleteConfirmDialog?.dismiss()
+        deleteConfirmDialog = null
         _binding = null
     }
 }
