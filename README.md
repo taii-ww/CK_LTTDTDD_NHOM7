@@ -152,3 +152,15 @@ Fragment → ViewModel → Repository (cache DTO theo ID trong process) → `/re
 Nguyên liệu công thức được so với `apiName` tiếng Anh trong tủ: chuẩn hóa chữ thường, ký tự và đuôi số nhiều, sau đó so bằng hoặc chứa nhau. `stripHtml` dùng Regex loại thẻ HTML và giải mã các entity thông dụng.
 
 Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API không cung cấp độ khó; món giả từ tab Yêu thích có thể báo lỗi cho đến khi Khoa 3 hoàn thành. Chi phí endpoint: `___` điểm/lần gọi, đo bằng header `X-API-Quota-Request` khi test.
+
+## Validation & Parser thêm nguyên liệu (`[P1]`)
+
+| Thành phần | Mô tả |
+|---|---|
+| `Validators.validateName(input: String): String?` | Regex `^[\p{L}][\p{L} ]{1,49}$` (2–50 ký tự chữ & khoảng trắng, BR-14) |
+| `Validators.validateQuantity(input: String): String?` | Kiểm tra số nguyên > 0 (BR-16) |
+| `Validators.validateDate(input, today, mode, originalDate): String?` | Regex `dd/MM/yyyy` + kiểm tra ngày tồn tại (kể cả năm nhuận) + `>= today` ở chế độ `ADD`; `EDIT` cho phép giữ ngày cũ (BR-15) |
+| `Validators.validateAll(input, rules): String?` | Gom danh sách rule dạng `(String) -> String?` bằng `firstNotNullOfOrNull` |
+| `Validators.validateIngredientForm(...): ValidationResult` | Trả `ValidationResult(nameError, qtyError, dateError)` để gắn trực tiếp vào `TextInputLayout.error` |
+| `IngredientParser.parse(input: String): ParsedIngredient?` | Regex tách chuỗi nhập nhanh (`"3 quả trứng"`, `"350g thịt gà"`, `"2 củ hành"`, `"1,5 kg gạo"`) và ánh xạ ký hiệu sang `IngredientUnit` |
+
