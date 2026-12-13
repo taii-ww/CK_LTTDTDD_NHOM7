@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.chip.Chip
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.databinding.FragmentCameraScanBinding
+import com.ute.cuuhotulanh.util.ScanResult
 
 class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
     private var _binding: FragmentCameraScanBinding? = null
@@ -37,13 +38,14 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
             binding.progress.visibility = View.VISIBLE
             binding.btnCapture.isEnabled = false
             binding.btnAdd.visibility = View.GONE
+            binding.tvFallback.visibility = View.GONE
             binding.chipResults.removeAllViews()
             binding.tvMessage.text = "Đang nhận diện..."
             controller?.capture(::showResults, ::showError)
         }
         binding.btnAdd.setOnClickListener {
             val selected = (0 until binding.chipResults.childCount).mapNotNull { index ->
-                (binding.chipResults.getChildAt(index) as? Chip)?.takeIf { it.isChecked }?.text?.toString()
+                (binding.chipResults.getChildAt(index) as? Chip)?.takeIf { it.isChecked }?.tag as? String
             }
             parentFragmentManager.setFragmentResult("scan_result", bundleOf("names" to ArrayList(selected)))
             parentFragmentManager.popBackStack()
@@ -74,7 +76,8 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
         binding.btnCapture.visibility = View.GONE
     }
 
-    private fun showResults(names: List<String>, rawLabels: List<String>) {
+    private fun showResults(names: List<ScanResult>, rawLabels: List<String>, usedFallback: Boolean) {
+        binding.tvFallback.visibility = if (usedFallback) View.VISIBLE else View.GONE
         binding.progress.visibility = View.GONE
         binding.btnCapture.isEnabled = true
         binding.btnCapture.text = "Chụp lại"
@@ -83,9 +86,10 @@ class CameraScanFragment : Fragment(R.layout.fragment_camera_scan) {
             rawLabels.isNotEmpty() -> "Máy nhận ra: ${rawLabels.take(3).joinToString(", ")}. Chưa khớp nguyên liệu nào — thử chụp gần hơn, nền đơn giản hoặc nhập tay."
             else -> "Không nhận diện được, thử chụp gần hơn hoặc nhập tay"
         }
-        names.forEach { name ->
+        names.forEach { result ->
             binding.chipResults.addView(Chip(requireContext()).apply {
-                text = name
+                text = result.expiry?.let { "${result.nameVi} · HSD $it" } ?: result.nameVi
+                tag = result.nameVi
                 isCheckable = true
             })
         }

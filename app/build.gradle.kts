@@ -19,6 +19,7 @@ android {
 
     defaultConfig {
         buildConfigField("String", "SPOONACULAR_KEY", "\"${localProps.getProperty("SPOONACULAR_KEY", "")}\"")
+        buildConfigField("String", "GEMINI_KEY", "\"${localProps.getProperty("GEMINI_KEY", "")}\"")
         applicationId = "com.ute.cuuhotulanh"
         minSdk = 24
         targetSdk = 37
