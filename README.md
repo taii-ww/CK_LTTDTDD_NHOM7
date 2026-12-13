@@ -147,6 +147,12 @@ Luồng dữ liệu: Fragment → ViewModel → Repository → Room/API. Mã ngu
 
 Trong bản debug, lọc Logcat theo `tag:OkHttp`, tìm các header `x-api-quota-request`, `x-api-quota-used` và `x-api-quota-left`. Chi phí một lần gọi với `number=4`: **___ điểm/lần** (đo trên thiết bị). Cache và việc giữ trạng thái ViewModel giúp tránh gọi lại khi nguyên liệu không đổi; cache mất khi process kết thúc.
 
+## Quét camera
+
+Nút **Quét nguyên liệu** sử dụng CameraX và ML Kit Image Labeling với mô hình đóng gói sẵn, cần quyền CAMERA và không lưu ảnh vào bộ nhớ thiết bị. Người dùng chụp ảnh → nhận nhãn → ánh xạ tên tiếng Việt qua từ điển → chọn nguyên liệu → thêm chip tại Trang chủ.
+
+Hạn chế: nhận diện chỉ mang tính tổng quát, chỉ hiển thị nhãn có trong từ điển; quét hạn sử dụng **chưa triển khai**. Máy ảo thường không có camera thật; nên kiểm thử trên điện thoại thật.
+
 ## Màn danh sách món
 
 Home truyền danh sách nguyên liệu qua Bundle → RecipeListViewModel dịch sang tiếng Anh → RecipeRepository → API complexSearch. Màn hình hiển thị bốn trạng thái: đang tải, có kết quả, rỗng và lỗi; nút Thử lại tải lại dữ liệu.
