@@ -25,7 +25,6 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
         favoriteViewModel = ViewModelProvider(requireActivity())[FavoriteViewModel::class.java]
         val binding = FragmentFavoritesBinding.bind(view)
         val recyclerView = binding.rvFavorites
-        binding.favoritesState.tvLoading.text = getString(R.string.favorite_loading)
 
         val adapter = RecipeResultAdapter(
             onFavoriteClick = { recipe ->
@@ -40,6 +39,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
         val stateLayout = StateLayout(view, recyclerView) {
             favoriteViewModel.retryFavorites()
         }
+        stateLayout.setLoadingText(getString(R.string.favorite_loading))
         stateLayout.setEmptyText(
             title = getString(R.string.favorite_empty_title),
             message = getString(R.string.favorite_empty_message)
