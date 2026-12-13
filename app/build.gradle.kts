@@ -19,6 +19,7 @@ android {
 
     defaultConfig {
         buildConfigField("String", "SPOONACULAR_KEY", "\"${localProps.getProperty("SPOONACULAR_KEY", "")}\"")
+        buildConfigField("String", "GEMINI_KEY", "\"${localProps.getProperty("GEMINI_KEY", "")}\"")
         applicationId = "com.ute.cuuhotulanh"
         minSdk = 24
         targetSdk = 37
@@ -46,6 +47,11 @@ android {
 }
 
 dependencies {
+    implementation("androidx.camera:camera-core:1.4.1")
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
+    implementation("com.google.mlkit:image-labeling:17.0.9")
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")

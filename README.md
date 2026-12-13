@@ -147,6 +147,12 @@ Luồng dữ liệu: Fragment → ViewModel → Repository → Room/API. Mã ngu
 
 Trong bản debug, lọc Logcat theo `tag:OkHttp`, tìm các header `x-api-quota-request`, `x-api-quota-used` và `x-api-quota-left`. Chi phí một lần gọi với `number=4`: **___ điểm/lần** (đo trên thiết bị). Cache và việc giữ trạng thái ViewModel giúp tránh gọi lại khi nguyên liệu không đổi; cache mất khi process kết thúc.
 
+## Quét camera
+
+CameraX cần quyền CAMERA; ảnh chỉ xử lý trong RAM và được gửi tới Google Gemini qua REST để nhận diện (model xem trong `GeminiConfig`). ML Kit Image Labeling đóng gói sẵn làm dự phòng khi Gemini không dùng được. Tên tiếng Việt ưu tiên bản có dấu từ Gemini. Chọn nhãn để thêm chip ở Trang chủ hoặc thêm vào tủ lạnh; hạn sử dụng đọc được và hợp lệ được lưu vào tủ, không rõ thì để trống.
+
+Lấy key tại Google AI Studio và cấu hình `GEMINI_KEY` trong `local.properties` (không commit file này). Gói Free có giới hạn lượt/ngày. Key được đóng vào APK và có thể bị trích xuất, chỉ dùng cách này cho đồ án. Kiểm thử bằng điện thoại thật.
+
 ## Màn danh sách món
 
 Home truyền danh sách nguyên liệu qua Bundle → RecipeListViewModel dịch sang tiếng Anh → RecipeRepository → API complexSearch. Màn hình hiển thị bốn trạng thái: đang tải, có kết quả, rỗng và lỗi; nút Thử lại tải lại dữ liệu.
