@@ -1,14 +1,12 @@
 package com.ute.cuuhotulanh.data.remote
 
+import com.google.gson.JsonParseException
 import retrofit2.HttpException
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Phân loại lỗi khi gọi API (3 nhóm):
- *  - Network : mất mạng / timeout (IOException)
- *  - Quota   : HTTP 402 (hết điểm trong ngày) hoặc 429 (gọi quá nhanh)
- *  - Other   : mọi lỗi còn lại (401 sai key, 5xx, JSON lỗi...)
+ * Phân loại lỗi mạng, quota, giới hạn tốc độ, khóa API và lỗi khác.
  * Kế thừa Exception để nằm được trong Result.failure(...).
  * TODO: chuyển chuỗi tiếng Việt sang strings.xml khi dọn code.
  */
@@ -18,6 +16,12 @@ sealed class RecipeError(message: String, cause: Throwable? = null) : Exception(
 
     class Quota(val httpCode: Int, cause: Throwable? = null) :
         RecipeError("Đã hết lượt tra cứu món ăn hôm nay. Vui lòng thử lại sau.", cause)
+
+    class RateLimited(cause: Throwable? = null) :
+        RecipeError("Gọi quá nhanh, vui lòng thử lại sau vài giây", cause)
+
+    class InvalidKey(cause: Throwable? = null) :
+        RecipeError("Khóa API không hợp lệ hoặc chưa kích hoạt", cause)
 
     class Other(detail: String?, cause: Throwable? = null) :
         RecipeError(detail ?: "Đã xảy ra lỗi. Vui lòng thử lại.", cause)
@@ -33,9 +37,14 @@ suspend fun <T> safeApiCall(block: suspend () -> T): Result<T> =
         Result.failure(RecipeError.Network(e))
     } catch (e: HttpException) {
         when (e.code()) {
-            402, 429 -> Result.failure(RecipeError.Quota(e.code(), e))
-            else -> Result.failure(RecipeError.Other("Lỗi máy chủ (${e.code()})", e))
+            401, 403 -> Result.failure(RecipeError.InvalidKey(e))
+            402 -> Result.failure(RecipeError.Quota(e.code(), e))
+            429 -> Result.failure(RecipeError.RateLimited(e))
+            in 500..599 -> Result.failure(RecipeError.Other("Máy chủ đang gặp sự cố, vui lòng thử lại sau", e))
+            else -> Result.failure(RecipeError.Other(null, e))
         }
+    } catch (e: JsonParseException) {
+        Result.failure(RecipeError.Other("Dữ liệu trả về không hợp lệ", e))
     } catch (e: Exception) {
-        Result.failure(RecipeError.Other(e.message, e))
+        Result.failure(RecipeError.Other(null, e))
     }
