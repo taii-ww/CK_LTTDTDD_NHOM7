@@ -118,6 +118,9 @@
     <string name="list_zero">Tìm thấy 0 món phù hợp</string>
     <string name="list_error">Không thể tải món ăn</string>
     <string name="list_count">Tìm thấy %1$d món phù hợp</string>
+    <string name="detail_retranslate">Dịch lại</string>
+    <string name="detail_translating">Đang dịch sang tiếng Việt...</string>
+    <string name="detail_translation_failed">Chưa dịch được, đang hiển thị bản gốc tiếng Anh</string>
     <string name="detail_error">Không thể tải công thức</string>
     <string name="detail_not_found">Không tìm thấy món</string>
     <string name="detail_remove_favorite">Bỏ khỏi yêu thích</string>
