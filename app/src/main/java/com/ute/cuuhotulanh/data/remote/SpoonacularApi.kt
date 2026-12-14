@@ -14,14 +14,14 @@ interface SpoonacularApi {
      * - includeIngredients: "egg,tomato"
      * - fillIngredients: trả used/missed ingredients
      * - addRecipeInformation: trả readyInMinutes, servings, analyzedInstructions...
-     * - sort: min-missing-ingredients = ít nguyên liệu thiếu nhất (đặt null nếu API từ chối giá trị này)
+     * - sort: max-used-ingredients = ưu tiên dùng nhiều nguyên liệu đã nhập nhất (đặt null nếu API từ chối giá trị này)
      */
     @GET("recipes/complexSearch")
     suspend fun complexSearch(
         @Query("includeIngredients") includeIngredients: String,
         @Query("fillIngredients") fillIngredients: Boolean = true,
         @Query("addRecipeInformation") addRecipeInformation: Boolean = true,
-        @Query("sort") sort: String? = "min-missing-ingredients",
+        @Query("sort") sort: String? = "max-used-ingredients",
         @Query("number") number: Int = 10
     ): SearchResponse
 

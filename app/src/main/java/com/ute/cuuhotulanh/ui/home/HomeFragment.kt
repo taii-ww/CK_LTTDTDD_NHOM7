@@ -248,7 +248,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun navigateToRecipeDetail(id: Int) {
         val fragment = RecipeDetailFragment().apply {
             arguments = Bundle().apply {
-                putInt("id", id)
+                putInt(RecipeDetailFragment.ARG_ID, id)
+                putStringArrayList(RecipeDetailFragment.ARG_SEARCH_NAMES, ArrayList(homeViewModel.suggestionNamesEn))
             }
         }
 

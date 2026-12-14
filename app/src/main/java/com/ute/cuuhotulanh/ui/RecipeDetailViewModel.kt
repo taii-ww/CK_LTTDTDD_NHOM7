@@ -28,12 +28,15 @@ class RecipeDetailViewModel(application: Application) : AndroidViewModel(applica
     val state = mutableState.asStateFlow()
     private var loadJob: Job? = null
     private var loadingId: Int? = null
+    private var loadingSearchNames: List<String> = emptyList()
 
-    fun load(id: Int, force: Boolean = false) {
-        if (!force && ((mutableState.value as? DetailState.Content)?.detail?.id == id ||
+    fun load(id: Int, searchNames: List<String> = emptyList(), force: Boolean = false) {
+        if (!force && loadingSearchNames == searchNames &&
+            ((mutableState.value as? DetailState.Content)?.detail?.id == id ||
                 (loadJob?.isActive == true && loadingId == id))) return
         loadJob?.cancel()
         loadingId = id
+        loadingSearchNames = searchNames.toList()
         mutableState.value = DetailState.Loading
         loadJob = viewModelScope.launch {
             repository.getRecipeDetailDto(id, force).foldResult(
@@ -46,7 +49,7 @@ class RecipeDetailViewModel(application: Application) : AndroidViewModel(applica
                     } catch (e: Exception) {
                         emptyList()
                     }
-                    mutableState.value = DetailState.Content(dto.toDetail(fridge))
+                    mutableState.value = DetailState.Content(dto.toDetail(fridge + searchNames))
                 },
                 onError = { error -> mutableState.value = DetailState.Error(error.message.orEmpty()) }
             )

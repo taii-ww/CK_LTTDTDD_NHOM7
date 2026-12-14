@@ -3,7 +3,10 @@ package com.ute.cuuhotulanh.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.ute.cuuhotulanh.data.local.AppDatabase
+import com.ute.cuuhotulanh.data.repository.IngredientRepository
 import com.ute.cuuhotulanh.data.repository.RecipeRepository
+import com.ute.cuuhotulanh.util.adjustRecipesForFridge
 import com.ute.cuuhotulanh.model.Recipe
 import com.ute.cuuhotulanh.util.IngredientDictionaryProvider
 import com.ute.cuuhotulanh.util.asRecipeError
@@ -13,6 +16,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 sealed class RecipeListState {
@@ -27,6 +31,8 @@ class RecipeListViewModel(application: Application) : AndroidViewModel(applicati
     private val mutableState = MutableStateFlow<RecipeListState>(RecipeListState.Loading)
     val state: StateFlow<RecipeListState> = mutableState.asStateFlow()
     var recipes: List<Recipe> = emptyList()
+        private set
+    var searchNamesEn: List<String> = emptyList()
         private set
     private var started = false
     private var loadJob: Job? = null
@@ -44,11 +50,20 @@ class RecipeListViewModel(application: Application) : AndroidViewModel(applicati
         loadJob = viewModelScope.launch {
             try {
                 val names = vietnameseNames.map { IngredientDictionaryProvider.toApiName(getApplication(), it) }
+                searchNamesEn = names
                 repository.findRecipes(names, forceRefresh = force).foldResult(
                     onSuccess = { result ->
-                        recipes = result
-                        mutableState.value = if (result.isEmpty()) RecipeListState.Empty
-                        else RecipeListState.Content(result)
+                        val fridge = try {
+                            val dao = AppDatabase.getDatabase(getApplication()).ingredientDao()
+                            IngredientRepository(dao).allIngredients.first().map { it.apiName }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            emptyList()
+                        }
+                        recipes = adjustRecipesForFridge(result, fridge)
+                        mutableState.value = if (recipes.isEmpty()) RecipeListState.Empty
+                        else RecipeListState.Content(recipes)
                     },
                     onError = { error ->
                         mutableState.value = RecipeListState.Error(error.message.orEmpty())
