@@ -21,6 +21,11 @@ import com.ute.cuuhotulanh.util.UiState
 import kotlinx.coroutines.launch
 
 class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
+    companion object {
+        const val ARG_ID = "id"
+        const val ARG_SEARCH_NAMES = "search_names"
+    }
+
     private var _binding: FragmentRecipeDetailBinding? = null
     private val binding get() = _binding!!
     private lateinit var favoriteViewModel: FavoriteViewModel
@@ -31,7 +36,8 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         _binding = FragmentRecipeDetailBinding.bind(view)
         val viewModel = ViewModelProvider(this)[RecipeDetailViewModel::class.java]
         favoriteViewModel = ViewModelProvider(requireActivity())[FavoriteViewModel::class.java]
-        val id = arguments?.getInt("id", -1) ?: -1
+        val id = arguments?.getInt(ARG_ID, -1) ?: -1
+        val searchNames = arguments?.getStringArrayList(ARG_SEARCH_NAMES).orEmpty()
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.cardFavorite.setOnClickListener {
             currentDetail?.let { detail ->
@@ -39,7 +45,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
             }
         }
         val stateLayout = StateLayout(view, binding.scrollContent) {
-            if (id >= 0) viewModel.load(id, force = true)
+            if (id >= 0) viewModel.load(id, searchNames, force = true)
         }
         if (id < 0) {
             binding.cardFavorite.visibility = View.GONE
@@ -82,7 +88,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
                 }
             }
         }
-        viewModel.load(id)
+        viewModel.load(id, searchNames)
     }
 
     private fun updateFavoriteIcon(isFavorite: Boolean) {

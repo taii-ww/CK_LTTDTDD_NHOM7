@@ -167,7 +167,7 @@ Bộ lọc Nấu nhanh chỉ nhận thời gian từ 1 đến 15 phút; time = 0
 
 Fragment → ViewModel → Repository (cache DTO theo ID trong process) → `/recipes/{id}/information`. Màn hình có ba trạng thái: đang tải, lỗi và nội dung; Thử lại bỏ qua cache.
 
-Nguyên liệu công thức được so với `apiName` tiếng Anh trong tủ: chuẩn hóa chữ thường, ký tự và đuôi số nhiều, sau đó so bằng hoặc chứa nhau. `stripHtml` dùng Regex loại thẻ HTML và giải mã các entity thông dụng.
+Có/Thiếu được tính theo nguyên liệu đang tìm cộng với `apiName` tiếng Anh trong tủ lạnh; từ Yêu thích chỉ so với tủ. Tên được chuẩn hóa chữ thường, ký tự và đuôi số nhiều, sau đó so bằng hoặc chứa nhau. `stripHtml` dùng Regex loại thẻ HTML và giải mã các entity thông dụng.
 
 Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API không cung cấp độ khó; món giả từ tab Yêu thích có thể báo lỗi cho đến khi Khoa 3 hoàn thành. Chi phí endpoint: `___` điểm/lần gọi, đo bằng header `X-API-Quota-Request` khi test.
 

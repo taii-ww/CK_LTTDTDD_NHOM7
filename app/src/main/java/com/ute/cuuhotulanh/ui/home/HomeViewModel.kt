@@ -58,10 +58,14 @@ class HomeViewModel : ViewModel() {
     var suggestionNamesVi: List<String> = emptyList()
         private set
 
+    var suggestionNamesEn: List<String> = emptyList()
+        private set
+
     fun loadSuggestions(ingredients: List<IngredientEntity>, force: Boolean = false) {
         val selected = pickSuggestionIngredients(ingredients)
         suggestionNamesVi = selected.map { it.NameVi }
         val names = selected.map { it.apiName.trim() }
+        suggestionNamesEn = names
         val key = names.map { it.lowercase(java.util.Locale.ROOT) }.sorted() + if (ingredients.isEmpty()) listOf("<empty-fridge>") else emptyList()
         if (!force && key == suggestionKey) return
         suggestionKey = key

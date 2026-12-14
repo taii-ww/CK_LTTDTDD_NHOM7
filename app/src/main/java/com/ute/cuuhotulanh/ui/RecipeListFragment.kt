@@ -107,7 +107,10 @@ class RecipeListFragment : Fragment(R.layout.fragment_recipe_list) {
 
     private fun openRecipeDetail(id: Int) {
         val fragment = RecipeDetailFragment()
-        fragment.arguments = Bundle().apply { putInt("id", id) }
+        fragment.arguments = Bundle().apply {
+            putInt(RecipeDetailFragment.ARG_ID, id)
+            putStringArrayList(RecipeDetailFragment.ARG_SEARCH_NAMES, ArrayList(viewModel.searchNamesEn))
+        }
         parentFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .addToBackStack(null)
