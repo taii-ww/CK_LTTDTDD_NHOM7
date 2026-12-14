@@ -111,7 +111,7 @@ Giao diện sử dụng **XML Layout truyền thống**, không sử dụng Jetp
 4. **Không commit key.** `local.properties` đã nằm trong `.gitignore` (repo public).
 
 ### Endpoint đã chọn
-**Dùng chính: `GET /recipes/complexSearch`** với `includeIngredients` + `fillIngredients=true` + `addRecipeInformation=true` (+ `sort=min-missing-ingredients`).
+**Dùng chính: `GET /recipes/complexSearch`** với `includeIngredients` + `fillIngredients=true` + `addRecipeInformation=true` (+ `sort=max-used-ingredients`).
 - Một lần gọi cho đủ: số có/thiếu (`usedIngredientCount`, `missedIngredientCount`), danh sách used/missed, `readyInMinutes`, `servings`, các bước nấu.
 - Chi phí: ~1.6 điểm/lần gọi 10 món (đo thực tế, đã gồm fillIngredients + addRecipeInformation).
 
