@@ -169,7 +169,11 @@ Fragment → ViewModel → Repository (cache DTO theo ID trong process) → `/re
 
 Có/Thiếu được tính theo nguyên liệu đang tìm cộng với `apiName` tiếng Anh trong tủ lạnh; từ Yêu thích chỉ so với tủ. Tên được chuẩn hóa chữ thường, ký tự và đuôi số nhiều, sau đó so bằng hoặc chứa nhau. `stripHtml` dùng Regex loại thẻ HTML và giải mã các entity thông dụng.
 
-Hạn chế: nguyên liệu hiển thị tiếng Anh, chưa dịch ngược; API không cung cấp độ khó; món giả từ tab Yêu thích có thể báo lỗi cho đến khi Khoa 3 hoàn thành. Chi phí endpoint: `___` điểm/lần gọi, đo bằng header `X-API-Quota-Request` khi test.
+Hạn chế: API không cung cấp độ khó; món giả từ tab Yêu thích có thể báo lỗi cho đến khi Khoa 3 hoàn thành. Chi phí endpoint: `___` điểm/lần gọi, đo bằng header `X-API-Quota-Request` khi test.
+
+## Dịch công thức
+
+Chỉ màn chi tiết dịch tên, mô tả, nguyên liệu và các bước bằng Gemini: một lượt gọi văn bản cho mỗi món, kết quả thành công được cache trong RAM. Khi thiếu key hoặc dịch lỗi, ứng dụng giữ bản gốc tiếng Anh. Văn bản công thức được gửi tới Google để dịch; tính năng quét camera gửi ảnh tới Google để nhận diện.
 
 ## Validation & Parser thêm nguyên liệu (`[P1]`)
 

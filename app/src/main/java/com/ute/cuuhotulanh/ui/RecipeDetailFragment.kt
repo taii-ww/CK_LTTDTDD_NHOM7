@@ -68,7 +68,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
                                 stateLayout.render(UiState.ERROR)
                             }
                             is DetailState.Content -> {
-                                bindDetail(state.detail)
+                                bindDetail(state.detail, state.translation)
                                 binding.cardFavorite.visibility = View.VISIBLE
                                 stateLayout.render(UiState.CONTENT)
                             }
@@ -106,23 +106,32 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         }
     }
 
-    private fun bindDetail(detail: RecipeDetail) {
+    private fun bindDetail(detail: RecipeDetail, translation: TranslationState) {
         currentDetail = detail
+        val translated = (translation as? TranslationState.Done)?.translated
+        binding.tvTranslationStatus.visibility = if (translation is TranslationState.Translating || translation is TranslationState.Failed) View.VISIBLE else View.GONE
+        when (translation) {
+            TranslationState.Translating -> binding.tvTranslationStatus.setText(R.string.detail_translating)
+            TranslationState.Failed -> binding.tvTranslationStatus.setText(R.string.detail_translation_failed)
+            else -> Unit
+        }
         updateFavoriteIcon(detail.id in favoriteViewModel.favoriteIds.value)
-        binding.tvRecipeName.text = detail.name
+        binding.tvRecipeName.text = translated?.name ?: detail.name
         Glide.with(binding.ivRecipeImage).load(detail.imageUrl)
             .placeholder(R.drawable.img_food).error(R.drawable.img_food)
             .fallback(R.drawable.img_food).into(binding.ivRecipeImage)
         binding.tvInfoTime.text = if (detail.time == 0) getString(R.string.detail_unknown) else getString(R.string.detail_time, detail.time)
         binding.tvInfoServings.text = if (detail.servings == 0) "—" else getString(R.string.detail_servings, detail.servings)
-        binding.tvDescription.text = detail.description
-        binding.tvDescription.visibility = if (detail.description.isEmpty()) View.GONE else View.VISIBLE
-        bindIngredients(binding.layoutHaveIngredients, detail.haveIngredients, false,
+        val description = translated?.description ?: detail.description
+        binding.tvDescription.text = description
+        binding.tvDescription.visibility = if (description.isEmpty()) View.GONE else View.VISIBLE
+        val ingredientMap = translated?.ingredientMap.orEmpty()
+        bindIngredients(binding.layoutHaveIngredients, detail.haveIngredients.map { ingredientMap[it] ?: it }, false,
             getString(R.string.detail_no_owned))
-        bindIngredients(binding.layoutMissingIngredients, detail.missingIngredients, true,
+        bindIngredients(binding.layoutMissingIngredients, detail.missingIngredients.map { ingredientMap[it] ?: it }, true,
             getString(R.string.detail_all_owned))
         binding.layoutSteps.removeAllViews()
-        val steps = detail.steps.ifEmpty { listOf(getString(R.string.detail_no_steps)) }
+        val steps = (translated?.steps ?: detail.steps).ifEmpty { listOf(getString(R.string.detail_no_steps)) }
         steps.forEachIndexed { index, text ->
             val item = ItemDetailStepBinding.inflate(layoutInflater, binding.layoutSteps, false)
             item.tvStepNumber.text = "${index + 1}"

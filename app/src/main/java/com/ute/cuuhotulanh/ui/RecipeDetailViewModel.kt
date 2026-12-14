@@ -3,7 +3,10 @@ package com.ute.cuuhotulanh.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.ute.cuuhotulanh.BuildConfig
 import com.ute.cuuhotulanh.data.local.AppDatabase
+import com.ute.cuuhotulanh.data.repository.RecipeTranslationRepository
+import com.ute.cuuhotulanh.util.TranslatedRecipe
 import com.ute.cuuhotulanh.data.mapper.toDetail
 import com.ute.cuuhotulanh.data.repository.IngredientRepository
 import com.ute.cuuhotulanh.data.repository.RecipeRepository
@@ -16,14 +19,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+sealed class TranslationState {
+    data object Idle : TranslationState()
+    data object Translating : TranslationState()
+    data class Done(val translated: TranslatedRecipe) : TranslationState()
+    data object Failed : TranslationState()
+}
+
 sealed class DetailState {
     data object Loading : DetailState()
-    data class Content(val detail: RecipeDetail) : DetailState()
+    data class Content(val detail: RecipeDetail, val translation: TranslationState = TranslationState.Idle) : DetailState()
     data class Error(val message: String) : DetailState()
 }
 
 class RecipeDetailViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = RecipeRepository()
+    private val translationRepository = RecipeTranslationRepository()
     private val mutableState = MutableStateFlow<DetailState>(DetailState.Loading)
     val state = mutableState.asStateFlow()
     private var loadJob: Job? = null
@@ -49,7 +60,21 @@ class RecipeDetailViewModel(application: Application) : AndroidViewModel(applica
                     } catch (e: Exception) {
                         emptyList()
                     }
-                    mutableState.value = DetailState.Content(dto.toDetail(fridge + searchNames))
+                    val detail = dto.toDetail(fridge + searchNames)
+                    val cached = if (BuildConfig.GEMINI_KEY.isNotBlank()) translationRepository.cached(id) else null
+                    mutableState.value = DetailState.Content(detail, when {
+                        cached != null -> TranslationState.Done(cached)
+                        BuildConfig.GEMINI_KEY.isNotBlank() -> TranslationState.Translating
+                        else -> TranslationState.Idle
+                    })
+                    if (BuildConfig.GEMINI_KEY.isNotBlank() && cached == null) {
+                        val ingredients = (detail.haveIngredients + detail.missingIngredients).distinct()
+                        val translation = translationRepository.translate(id, detail.name, detail.description, ingredients, detail.steps)
+                        mutableState.value = DetailState.Content(detail, translation.fold(
+                            onSuccess = { TranslationState.Done(it) },
+                            onFailure = { TranslationState.Failed }
+                        ))
+                    }
                 },
                 onError = { error -> mutableState.value = DetailState.Error(error.message.orEmpty()) }
             )
