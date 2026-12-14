@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
+import com.ute.cuuhotulanh.BuildConfig
 import com.ute.cuuhotulanh.R
 import com.ute.cuuhotulanh.databinding.FragmentRecipeDetailBinding
 import com.ute.cuuhotulanh.databinding.ItemDetailIngredientBinding
@@ -39,6 +40,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         val id = arguments?.getInt(ARG_ID, -1) ?: -1
         val searchNames = arguments?.getStringArrayList(ARG_SEARCH_NAMES).orEmpty()
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
+        binding.btnRetranslate.setOnClickListener { viewModel.retranslate() }
         binding.cardFavorite.setOnClickListener {
             currentDetail?.let { detail ->
                 favoriteViewModel.toggleFavorite(detail)
@@ -68,7 +70,7 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
                                 stateLayout.render(UiState.ERROR)
                             }
                             is DetailState.Content -> {
-                                bindDetail(state.detail, state.translation)
+                                bindDetail(state)
                                 binding.cardFavorite.visibility = View.VISIBLE
                                 stateLayout.render(UiState.CONTENT)
                             }
@@ -106,9 +108,13 @@ class RecipeDetailFragment : Fragment(R.layout.fragment_recipe_detail) {
         }
     }
 
-    private fun bindDetail(detail: RecipeDetail, translation: TranslationState) {
+    private fun bindDetail(state: DetailState.Content) {
+        val detail = state.detail
+        val translation = state.translation
         currentDetail = detail
-        val translated = (translation as? TranslationState.Done)?.translated
+        val translated = state.displayedTranslation
+        binding.btnRetranslate.visibility = if (BuildConfig.GEMINI_KEY.isNotBlank() &&
+            (translation is TranslationState.Done || translation is TranslationState.Failed)) View.VISIBLE else View.GONE
         binding.tvTranslationStatus.visibility = if (translation is TranslationState.Translating || translation is TranslationState.Failed) View.VISIBLE else View.GONE
         when (translation) {
             TranslationState.Translating -> binding.tvTranslationStatus.setText(R.string.detail_translating)

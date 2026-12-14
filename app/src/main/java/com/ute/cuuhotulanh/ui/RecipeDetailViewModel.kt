@@ -28,7 +28,11 @@ sealed class TranslationState {
 
 sealed class DetailState {
     data object Loading : DetailState()
-    data class Content(val detail: RecipeDetail, val translation: TranslationState = TranslationState.Idle) : DetailState()
+    data class Content(
+        val detail: RecipeDetail,
+        val translation: TranslationState = TranslationState.Idle,
+        val displayedTranslation: TranslatedRecipe? = null
+    ) : DetailState()
     data class Error(val message: String) : DetailState()
 }
 
@@ -38,6 +42,7 @@ class RecipeDetailViewModel(application: Application) : AndroidViewModel(applica
     private val mutableState = MutableStateFlow<DetailState>(DetailState.Loading)
     val state = mutableState.asStateFlow()
     private var loadJob: Job? = null
+    private var translationJob: Job? = null
     private var loadingId: Int? = null
     private var loadingSearchNames: List<String> = emptyList()
 
@@ -46,6 +51,7 @@ class RecipeDetailViewModel(application: Application) : AndroidViewModel(applica
             ((mutableState.value as? DetailState.Content)?.detail?.id == id ||
                 (loadJob?.isActive == true && loadingId == id))) return
         loadJob?.cancel()
+        translationJob?.cancel()
         loadingId = id
         loadingSearchNames = searchNames.toList()
         mutableState.value = DetailState.Loading
@@ -62,21 +68,33 @@ class RecipeDetailViewModel(application: Application) : AndroidViewModel(applica
                     }
                     val detail = dto.toDetail(fridge + searchNames)
                     val cached = if (BuildConfig.GEMINI_KEY.isNotBlank()) translationRepository.cached(id) else null
-                    mutableState.value = DetailState.Content(detail, when {
-                        cached != null -> TranslationState.Done(cached)
-                        BuildConfig.GEMINI_KEY.isNotBlank() -> TranslationState.Translating
-                        else -> TranslationState.Idle
-                    })
-                    if (BuildConfig.GEMINI_KEY.isNotBlank() && cached == null) {
-                        val ingredients = (detail.haveIngredients + detail.missingIngredients).distinct()
-                        val translation = translationRepository.translate(id, detail.name, detail.description, ingredients, detail.steps)
-                        mutableState.value = DetailState.Content(detail, translation.fold(
-                            onSuccess = { TranslationState.Done(it) },
-                            onFailure = { TranslationState.Failed }
-                        ))
-                    }
+                    val content = DetailState.Content(detail,
+                        if (cached != null) TranslationState.Done(cached) else TranslationState.Idle,
+                        cached)
+                    mutableState.value = content
+                    if (BuildConfig.GEMINI_KEY.isNotBlank() && cached == null) startTranslation(content, force = false)
                 },
                 onError = { error -> mutableState.value = DetailState.Error(error.message.orEmpty()) }
+            )
+        }
+    }
+
+    fun retranslate() {
+        val content = mutableState.value as? DetailState.Content ?: return
+        if (BuildConfig.GEMINI_KEY.isBlank() || content.translation is TranslationState.Translating) return
+        startTranslation(content, force = true)
+    }
+
+    private fun startTranslation(content: DetailState.Content, force: Boolean) {
+        translationJob?.cancel()
+        mutableState.value = content.copy(translation = TranslationState.Translating)
+        translationJob = viewModelScope.launch {
+            val detail = content.detail
+            val ingredients = (detail.haveIngredients + detail.missingIngredients).distinct()
+            val result = translationRepository.translate(detail.id, detail.name, detail.description, ingredients, detail.steps, force)
+            mutableState.value = result.fold(
+                onSuccess = { content.copy(translation = TranslationState.Done(it), displayedTranslation = it) },
+                onFailure = { content.copy(translation = TranslationState.Failed) }
             )
         }
     }
